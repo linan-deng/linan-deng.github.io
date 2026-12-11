@@ -34,24 +34,6 @@ My research focuses on enabling robots to perform dexterous manipulation in unst
 
 # 📝 Publications
 
-<div class='paper-box'>
-  <div class='paper-box-image'>
-    <div>
-      <div class="badge">Neurocomputing 2027</div>
-      <img src='images/Neurocomputing-2027-in_hand_reorientation.jpg' alt="Framework for planning and executing sequences of in-hand rotation policies" width="100%">
-    </div>
-  </div>
-<div class='paper-box-text' markdown="1">
-**Leveraging large language models for policy sequence planning in in-hand reorientation**
-
-Xing Liu, Jun Wan, **Linan Deng**, Yunlong Dong, and Zelin Deng
-
-[Paper](https://doi.org/10.1016/j.neucom.2026.135810)
-
-- A language model sequences learned rotation policies to move a cube to a target orientation, checks whether the plan can be executed, and replans using feedback from the hand.
-</div>
-</div>
-
 <!--#################################################################################################################-->
 <div class='paper-box'>
   <div class='paper-box-image'>
@@ -68,6 +50,24 @@ Joonwoo Hur, **Linan Deng**, Jiung Yang, Nayoung Oh, Kyunggeune Oh, and Daehyung
 [Paper](https://arxiv.org/abs/2612.12717)
 
 - Developed a portable system that synchronously records gripper actions, human gaze, and visual observations for coarse-to-fine imitation learning without external tracking hardware.
+</div>
+</div>
+
+<div class='paper-box'>
+  <div class='paper-box-image'>
+    <div>
+      <div class="badge">Neurocomputing 2027</div>
+      <img src='images/Neurocomputing-2027-in_hand_reorientation.jpg' alt="Framework for planning and executing sequences of in-hand rotation policies" width="100%">
+    </div>
+  </div>
+<div class='paper-box-text' markdown="1">
+**Leveraging large language models for policy sequence planning in in-hand reorientation**
+
+Xing Liu, Jun Wan, **Linan Deng**, Yunlong Dong, and Zelin Deng
+
+[Paper](https://doi.org/10.1016/j.neucom.2026.135810)
+
+- A language model sequences learned rotation policies to move a cube to a target orientation, checks whether the plan can be executed, and replans using feedback from the hand.
 </div>
 </div>
 
