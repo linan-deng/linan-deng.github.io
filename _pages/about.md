@@ -47,7 +47,7 @@ My research focuses on enabling robots to perform dexterous manipulation in unst
 
 Xing Liu, Jun Wan, **Linan Deng**, Yunlong Dong, and Zelin Deng
 
-[Paper](https://doi.org/10.1016/j.neucom.2026.135810) \| [Cite](/citations/leveraging-large-language-models-for-policy-sequence-planning-in-in-hand-reorientation/)
+[Paper](https://doi.org/10.1016/j.neucom.2026.135810) \| [Cite](/citations/leveraging-large-language-models-for-policy-sequence-planning-in-in-hand-reorientation.txt)
 
 - A language model sequences learned rotation policies to move a cube to a target orientation, checks whether the plan can be executed, and replans using feedback from the hand.
 </div>
@@ -65,7 +65,7 @@ Xing Liu, Jun Wan, **Linan Deng**, Yunlong Dong, and Zelin Deng
 
 Joonwoo Hur, **Linan Deng**, Jiung Yang, Nayoung Oh, Kyunggeune Oh, and Daehyung Park
 
-[Paper](https://arxiv.org/abs/2612.12717) \| [Cite](/citations/a-portable-data-collection-system-with-human-gaze-toward-coarse-to-fine-imitation-learning/)
+[Paper](https://arxiv.org/abs/2612.12717) \| [Cite](/citations/a-portable-data-collection-system-with-human-gaze-toward-coarse-to-fine-imitation-learning.txt)
 
 - Developed a portable system that synchronously records gripper actions, human gaze, and visual observations for coarse-to-fine imitation learning without external tracking hardware.
 </div>
@@ -84,7 +84,7 @@ Joonwoo Hur, **Linan Deng**, Jiung Yang, Nayoung Oh, Kyunggeune Oh, and Daehyung
 
 Xing Liu, Yunlong Dong, Jun Wan, **Linan Deng**, Feng Hua, Yi Shen, Min Yu, Guijun Ma, Cheng Cheng, Haitao Song, Han Ding, and Ye Yuan\*
 
-[Paper](https://academic.oup.com/nsr/advance-article/doi/10.1093/nsr/nwag351/8704707) \| [Cite](/citations/dexanytwist-learning-general-dexterous-twisting-with-hybrid-manipulation-system-identification/) \| [Project](https://prevalenter.github.io/dexanytwist.github.io)
+[Paper](https://academic.oup.com/nsr/advance-article/doi/10.1093/nsr/nwag351/8704707) \| [Cite](/citations/dexanytwist-learning-general-dexterous-twisting-with-hybrid-manipulation-system-identification.txt) \| [Project](https://prevalenter.github.io/dexanytwist.github.io)
 
 - Proposed a general dexterous twisting method called DexAnyTwist.
 </div>
@@ -103,7 +103,7 @@ Xing Liu, Yunlong Dong, Jun Wan, **Linan Deng**, Feng Hua, Yi Shen, Min Yu, Guij
   
 **Linan Deng**, Xing Liu, Yunlong Dong, Guijun Ma, Feng Hua, Cheng Cheng, and Zuogong Yue*
 
-[Paper](https://link.springer.com/content/pdf/10.1007/978-981-95-2101-2_37.pdf?pdf=inline%20link) \| [Cite](/citations/visual-tactile-fusion-driven-diffusion-policy-for-robotic-excavation-of-semi-buried-object-in-granular-media/)
+[Paper](https://link.springer.com/content/pdf/10.1007/978-981-95-2101-2_37.pdf?pdf=inline%20link) \| [Cite](/citations/visual-tactile-fusion-driven-diffusion-policy-for-robotic-excavation-of-semi-buried-object-in-granular-media.txt)
 
 - Proposed a visual-tactile fusion-driven diffusion policy for excavating semi-buried objects in granular media. 
 </div>
@@ -122,7 +122,7 @@ Xing Liu, Yunlong Dong, Jun Wan, **Linan Deng**, Feng Hua, Yi Shen, Min Yu, Guij
   
 **Linan Deng**, Yasen Wang, Zuogong Yue, and Zhi Li*
 
-[Paper](https://ieeexplore.ieee.org/document/10884066) \| [Cite](/citations/a-robotic-tactile-excavation-system-for-excavating-objects-buried-in-granular-materials/)
+[Paper](https://ieeexplore.ieee.org/document/10884066) \| [Cite](/citations/a-robotic-tactile-excavation-system-for-excavating-objects-buried-in-granular-materials.txt)
 
 - Developed a robotic tactile excavation system for excavating fully-buried objects via only multi-modal tactile sensing. 
 </div>
@@ -141,7 +141,7 @@ Xing Liu, Yunlong Dong, Jun Wan, **Linan Deng**, Feng Hua, Yi Shen, Min Yu, Guij
   
 **Linan Deng**, Jinghao Zhang, Zuogong Yue, Zhi Li, Ye Yuan*, and Han Ding
 
-[Paper](https://ieeexplore.ieee.org/abstract/document/10648826/) \| [Cite](/citations/active-learning-aided-design-of-a-flexible-tactile-sensor-array-for-recognizing-properties-of-deformable-objects/)
+[Paper](https://ieeexplore.ieee.org/abstract/document/10648826/) \| [Cite](/citations/active-learning-aided-design-of-a-flexible-tactile-sensor-array-for-recognizing-properties-of-deformable-objects.txt)
   
 - Proposed an active learning-aided design framework to explore the optimum sensitiviy of the tactile sensor array.
 </div>
@@ -160,7 +160,7 @@ Xing Liu, Yunlong Dong, Jun Wan, **Linan Deng**, Feng Hua, Yi Shen, Min Yu, Guij
   
 Yi Shen, Ruochen Tai, Jinghao Zhang, **Linan Deng**, Ye Yuan\*, Rong Su, Fumin Zhang, and Han Ding
 
-[Paper](https://ieeexplore.ieee.org/abstract/document/10339910/) \| [Cite](/citations/planning-and-motion-control-for-underwater-bimanual-soft-manipulator-in-underwater-grasping-task/)
+[Paper](https://ieeexplore.ieee.org/abstract/document/10339910/) \| [Cite](/citations/planning-and-motion-control-for-underwater-bimanual-soft-manipulator-in-underwater-grasping-task.txt)
   
 - This work presents a planning and motion control framework for underwater bimanual soft manipulator in underwater grasping task.
 </div>
@@ -178,7 +178,7 @@ Yi Shen, Ruochen Tai, Jinghao Zhang, **Linan Deng**, Ye Yuan\*, Rong Su, Fumin Z
   
 Yi Shen, **Linan Deng**, Ye Yuan\*, Fumin Zhang, and Han Ding
 
-[Paper](https://ieeexplore.ieee.org/abstract/document/9750893/) \| [Cite](/citations/kinematic-control-for-crossed-fiber-reinforced-soft-manipulator-using-sparse-bayesian-learning/)
+[Paper](https://ieeexplore.ieee.org/abstract/document/9750893/) \| [Cite](/citations/kinematic-control-for-crossed-fiber-reinforced-soft-manipulator-using-sparse-bayesian-learning.txt)
   
 - This work presents a hydrostatic-skeleton-inspired soft manipulator with crossed-fiber and hybrid-material structures for controllable worm-like bending. A sparse-Bayesian-learning-based kinematic model and feedback controller enable accurate, low-vibration motion tracking.
 </div>
@@ -197,7 +197,7 @@ Yi Shen, **Linan Deng**, Ye Yuan\*, Fumin Zhang, and Han Ding
   
 **Linan Deng**, Yi Shen, Yang Hong, Yunlong Dong, Xin He*, Ye Yuan, Zhi Li, and Han Ding
 
-[Paper](https://ieeexplore.ieee.org/abstract/document/9812412) \| [Cite](/citations/sen-glove-a-lightweight-wearable-glove-for-hand-assistance-with-soft-joint-sensing/)
+[Paper](https://ieeexplore.ieee.org/abstract/document/9812412) \| [Cite](/citations/sen-glove-a-lightweight-wearable-glove-for-hand-assistance-with-soft-joint-sensing.txt)
 
 <!-- <strong><span class='show_paper_citations' data='28u-d90AAAAJ:UeHWp8X0CEIC'></span></strong> -->
 
@@ -208,22 +208,22 @@ Yi Shen, **Linan Deng**, Ye Yuan\*, Fumin Zhang, and Han Ding
 <!--#################################################################################################################-->
 
 ## Journal Papers
-- Xing Liu, Jun Wan, **Linan Deng**, Yunlong Dong, and Zelin Deng. (2027). Leveraging large language models for policy sequence planning in in-hand reorientation. _Neurocomputing_, 714, 135810. [Paper](https://doi.org/10.1016/j.neucom.2026.135810) \| [Cite](/citations/leveraging-large-language-models-for-policy-sequence-planning-in-in-hand-reorientation/)
-- **Linan Deng**, Xing Liu, Lin Hong, Feng Hua, Guijun Ma, Zuogong Yue\*, and Fumin Zhang. Residual Fault Adaptation for Dexterous In-Hand Manipulation Under Runtime Joint Faults. (Under review) [Paper](https://arxiv.org/abs/2609.17404) \| [Cite](/citations/residual-fault-adaptation-for-dexterous-in-hand-manipulation-under-runtime-joint-faults/)
-- Xing Liu, Yunlong Dong, Jun Wan, **Linan Deng**, Feng Hua, Yi Shen, Min Yu, Guijun Ma, Cheng Cheng, Haitao Song, Han Ding, and Ye Yuan\*. (2026). DexAnyTwist: Learning General Dexterous Twisting with Hybrid Manipulation System Identification. _National Science Review_, nwag351. [Paper](https://academic.oup.com/nsr/advance-article/doi/10.1093/nsr/nwag351/8704707) \| [Cite](/citations/dexanytwist-learning-general-dexterous-twisting-with-hybrid-manipulation-system-identification/) \| [Project](https://prevalenter.github.io/dexanytwist.github.io)
-- **Linan Deng**, Yasen Wang, Zuogong Yue, and Zhi Li\*. (2025). A Robotic Tactile Excavation System for Excavating Objects Buried in Granular Materials. _IEEE/ASME Transactions on Mechatronics_, 30(6), 7112-7124. [Paper](https://ieeexplore.ieee.org/document/10884066) \| [Cite](/citations/a-robotic-tactile-excavation-system-for-excavating-objects-buried-in-granular-materials/)
-- **Linan Deng**, Jinghao Zhang, Zuogong Yue, Zhi Li, Ye Yuan\*, and Han Ding. (2024). Active Learning-Aided Design of a Flexible Tactile Sensor Array for Recognizing Properties of Deformable Objects. _IEEE Transactions on Instrumentation and Measurement_, 73, 1-11. [Paper](https://ieeexplore.ieee.org/abstract/document/10648826/) \| [Cite](/citations/active-learning-aided-design-of-a-flexible-tactile-sensor-array-for-recognizing-properties-of-deformable-objects/)
-- Yi Shen, Ruochen Tai, Jinghao Zhang, **Linan Deng**, Ye Yuan\*, Rong Su, Fumin Zhang, and Han Ding. (2023). Planning and Motion Control for Underwater Bimanual Soft Manipulator in Underwater Grasping Task. _IEEE/ASME Transactions on Mechatronics_, 29(4), 2487-2498. [Paper](https://ieeexplore.ieee.org/abstract/document/10339910/) \| [Cite](/citations/planning-and-motion-control-for-underwater-bimanual-soft-manipulator-in-underwater-grasping-task/)
-- Yi Shen, **Linan Deng**, Ye Yuan\*, Fumin Zhang, and Han Ding. (2022). Kinematic Control for Crossed-Fiber-Reinforced Soft Manipulator Using Sparse Bayesian Learning. IEEE/ASME Transactions on Mechatronics, 27(2), 611-622. [Paper](https://ieeexplore.ieee.org/abstract/document/9750893/) \| [Cite](/citations/kinematic-control-for-crossed-fiber-reinforced-soft-manipulator-using-sparse-bayesian-learning/)
-- **Linan Deng**, Yi Shen, Genglin Fan, Xin He, Zhi Li\*, and Ye Yuan. (2022). Design of a Soft Gripper with Improved Microfluidic Tactile Sensors for Classification of Deformable Objects. _IEEE Robotics and Automation Letters_, 7(2), 5607-5614. [Paper](https://ieeexplore.ieee.org/abstract/document/9732681/) \| [Cite](/citations/design-of-a-soft-gripper-with-improved-microfluidic-tactile-sensors-for-classification-of-deformable-objects/)
+- Xing Liu, Jun Wan, **Linan Deng**, Yunlong Dong, and Zelin Deng. (2027). Leveraging large language models for policy sequence planning in in-hand reorientation. _Neurocomputing_, 714, 135810. [Paper](https://doi.org/10.1016/j.neucom.2026.135810) \| [Cite](/citations/leveraging-large-language-models-for-policy-sequence-planning-in-in-hand-reorientation.txt)
+- **Linan Deng**, Xing Liu, Lin Hong, Feng Hua, Guijun Ma, Zuogong Yue\*, and Fumin Zhang. Residual Fault Adaptation for Dexterous In-Hand Manipulation Under Runtime Joint Faults. (Under review) [Paper](https://arxiv.org/abs/2609.17404) \| [Cite](/citations/residual-fault-adaptation-for-dexterous-in-hand-manipulation-under-runtime-joint-faults.txt)
+- Xing Liu, Yunlong Dong, Jun Wan, **Linan Deng**, Feng Hua, Yi Shen, Min Yu, Guijun Ma, Cheng Cheng, Haitao Song, Han Ding, and Ye Yuan\*. (2026). DexAnyTwist: Learning General Dexterous Twisting with Hybrid Manipulation System Identification. _National Science Review_, nwag351. [Paper](https://academic.oup.com/nsr/advance-article/doi/10.1093/nsr/nwag351/8704707) \| [Cite](/citations/dexanytwist-learning-general-dexterous-twisting-with-hybrid-manipulation-system-identification.txt) \| [Project](https://prevalenter.github.io/dexanytwist.github.io)
+- **Linan Deng**, Yasen Wang, Zuogong Yue, and Zhi Li\*. (2025). A Robotic Tactile Excavation System for Excavating Objects Buried in Granular Materials. _IEEE/ASME Transactions on Mechatronics_, 30(6), 7112-7124. [Paper](https://ieeexplore.ieee.org/document/10884066) \| [Cite](/citations/a-robotic-tactile-excavation-system-for-excavating-objects-buried-in-granular-materials.txt)
+- **Linan Deng**, Jinghao Zhang, Zuogong Yue, Zhi Li, Ye Yuan\*, and Han Ding. (2024). Active Learning-Aided Design of a Flexible Tactile Sensor Array for Recognizing Properties of Deformable Objects. _IEEE Transactions on Instrumentation and Measurement_, 73, 1-11. [Paper](https://ieeexplore.ieee.org/abstract/document/10648826/) \| [Cite](/citations/active-learning-aided-design-of-a-flexible-tactile-sensor-array-for-recognizing-properties-of-deformable-objects.txt)
+- Yi Shen, Ruochen Tai, Jinghao Zhang, **Linan Deng**, Ye Yuan\*, Rong Su, Fumin Zhang, and Han Ding. (2023). Planning and Motion Control for Underwater Bimanual Soft Manipulator in Underwater Grasping Task. _IEEE/ASME Transactions on Mechatronics_, 29(4), 2487-2498. [Paper](https://ieeexplore.ieee.org/abstract/document/10339910/) \| [Cite](/citations/planning-and-motion-control-for-underwater-bimanual-soft-manipulator-in-underwater-grasping-task.txt)
+- Yi Shen, **Linan Deng**, Ye Yuan\*, Fumin Zhang, and Han Ding. (2022). Kinematic Control for Crossed-Fiber-Reinforced Soft Manipulator Using Sparse Bayesian Learning. IEEE/ASME Transactions on Mechatronics, 27(2), 611-622. [Paper](https://ieeexplore.ieee.org/abstract/document/9750893/) \| [Cite](/citations/kinematic-control-for-crossed-fiber-reinforced-soft-manipulator-using-sparse-bayesian-learning.txt)
+- **Linan Deng**, Yi Shen, Genglin Fan, Xin He, Zhi Li\*, and Ye Yuan. (2022). Design of a Soft Gripper with Improved Microfluidic Tactile Sensors for Classification of Deformable Objects. _IEEE Robotics and Automation Letters_, 7(2), 5607-5614. [Paper](https://ieeexplore.ieee.org/abstract/document/9732681/) \| [Cite](/citations/design-of-a-soft-gripper-with-improved-microfluidic-tactile-sensors-for-classification-of-deformable-objects.txt)
 
 ## Conference Papers
-- Joonwoo Hur, **Linan Deng**, Jiung Yang, Nayoung Oh, Kyunggeune Oh, and Daehyung Park. (2026, December). A Portable Data Collection System with Human Gaze toward Coarse-to-Fine Imitation Learning. In _International Conference on Robot Intelligence Technology and Applications (RiTA)_. [Paper](https://arxiv.org/abs/2612.12717) \| [Cite](/citations/a-portable-data-collection-system-with-human-gaze-toward-coarse-to-fine-imitation-learning/)
-- **Linan Deng**, Xing Liu, Yunlong Dong, Guijun Ma, Feng Hua, Cheng Cheng, and Zuogong Yue\*. (2025, August). Visual-Tactile Fusion-Driven Diffusion Policy for Robotic Excavation of Semi-buried Object in Granular Media. In _International Conference on Intelligent Robotics and Applications_ (pp. 447-459). Singapore: Springer Nature Singapore. [Paper](https://link.springer.com/content/pdf/10.1007/978-981-95-2101-2_37.pdf?pdf=inline%20link) \| [Cite](/citations/visual-tactile-fusion-driven-diffusion-policy-for-robotic-excavation-of-semi-buried-object-in-granular-media/)
-- Jingyu Yang*, Yi Shen, and **Linan Deng**. Continual Contrastive Anomaly Detection under Natural Data Distribution Shifts. In _2023 8th International Conference on Automation, Control and Robotics Engineering (CACRE)_ (pp. 144-149). IEEE. [Paper](https://ieeexplore.ieee.org/abstract/document/10208545/) \| [Cite](/citations/continual-contrastive-anomaly-detection-under-natural-data-distribution-shifts/)
-- **Linan Deng**, Yi Shen, Yang Hong, Yunlong Dong, Xin He\*, Ye Yuan, Zhi Li, and Han Ding. (2022, May). Sen-glove: A lightweight wearable glove for hand assistance with soft joint sensing. In _2022 International Conference on Robotics and Automation (ICRA)_ (pp. 5170-5175). IEEE. [Paper](https://ieeexplore.ieee.org/abstract/document/9812412) \| [Cite](/citations/sen-glove-a-lightweight-wearable-glove-for-hand-assistance-with-soft-joint-sensing/)
-- Ming Liu, Yang Hong, and **Linan Deng**\*. (2022, August). Research on data construction and classification of deformable objects grasped by soft hand with multi-source information fusion. In _2022 34th Chinese Control and Decision Conference (CCDC)_ (pp. 6272-6276). IEEE. [Paper](https://ieeexplore.ieee.org/document/10034084) \| [Cite](/citations/research-on-data-construction-and-classification-of-deformable-objects-grasped-by-soft-hand-with-multi-source-information-fusion/)
-- Genglin Fan, Xiuchuan Tang\*, Yi Shen, and **Linan Deng**. (2021, July). Model predictive control method for multi-motor system with dead zone. In _2021 6th International Conference on Automation, Control and Robotics Engineering (CACRE)_ (pp. 333-337). IEEE. [Paper](https://ieeexplore.ieee.org/abstract/document/9501335/) \| [Cite](/citations/model-predictive-control-method-for-multi-motor-system-with-dead-zone/)
+- Joonwoo Hur, **Linan Deng**, Jiung Yang, Nayoung Oh, Kyunggeune Oh, and Daehyung Park. (2026, December). A Portable Data Collection System with Human Gaze toward Coarse-to-Fine Imitation Learning. In _International Conference on Robot Intelligence Technology and Applications (RiTA)_. [Paper](https://arxiv.org/abs/2612.12717) \| [Cite](/citations/a-portable-data-collection-system-with-human-gaze-toward-coarse-to-fine-imitation-learning.txt)
+- **Linan Deng**, Xing Liu, Yunlong Dong, Guijun Ma, Feng Hua, Cheng Cheng, and Zuogong Yue\*. (2025, August). Visual-Tactile Fusion-Driven Diffusion Policy for Robotic Excavation of Semi-buried Object in Granular Media. In _International Conference on Intelligent Robotics and Applications_ (pp. 447-459). Singapore: Springer Nature Singapore. [Paper](https://link.springer.com/content/pdf/10.1007/978-981-95-2101-2_37.pdf?pdf=inline%20link) \| [Cite](/citations/visual-tactile-fusion-driven-diffusion-policy-for-robotic-excavation-of-semi-buried-object-in-granular-media.txt)
+- Jingyu Yang*, Yi Shen, and **Linan Deng**. Continual Contrastive Anomaly Detection under Natural Data Distribution Shifts. In _2023 8th International Conference on Automation, Control and Robotics Engineering (CACRE)_ (pp. 144-149). IEEE. [Paper](https://ieeexplore.ieee.org/abstract/document/10208545/) \| [Cite](/citations/continual-contrastive-anomaly-detection-under-natural-data-distribution-shifts.txt)
+- **Linan Deng**, Yi Shen, Yang Hong, Yunlong Dong, Xin He\*, Ye Yuan, Zhi Li, and Han Ding. (2022, May). Sen-glove: A lightweight wearable glove for hand assistance with soft joint sensing. In _2022 International Conference on Robotics and Automation (ICRA)_ (pp. 5170-5175). IEEE. [Paper](https://ieeexplore.ieee.org/abstract/document/9812412) \| [Cite](/citations/sen-glove-a-lightweight-wearable-glove-for-hand-assistance-with-soft-joint-sensing.txt)
+- Ming Liu, Yang Hong, and **Linan Deng**\*. (2022, August). Research on data construction and classification of deformable objects grasped by soft hand with multi-source information fusion. In _2022 34th Chinese Control and Decision Conference (CCDC)_ (pp. 6272-6276). IEEE. [Paper](https://ieeexplore.ieee.org/document/10034084) \| [Cite](/citations/research-on-data-construction-and-classification-of-deformable-objects-grasped-by-soft-hand-with-multi-source-information-fusion.txt)
+- Genglin Fan, Xiuchuan Tang\*, Yi Shen, and **Linan Deng**. (2021, July). Model predictive control method for multi-motor system with dead zone. In _2021 6th International Conference on Automation, Control and Robotics Engineering (CACRE)_ (pp. 333-337). IEEE. [Paper](https://ieeexplore.ieee.org/abstract/document/9501335/) \| [Cite](/citations/model-predictive-control-method-for-multi-motor-system-with-dead-zone.txt)
 
 ## National Invention Patents
 - CN112880547B. Ye Yuan, **Linan Deng**, Yi Shen, Genglin Fan, and Yang Hong. Liquid metal-based tactile sensor, array

@@ -1,0 +1,10 @@
+@article{deng2022design,
+	title={Design of a soft gripper with improved microfluidic tactile sensors for classification of deformable objects},
+	author={Deng, Linan and Shen, Yi and Fan, Genglin and He, Xin and Li, Zhi and Yuan, Ye},
+	journal={IEEE Robotics and Automation Letters},
+	year={2022},
+	volume={7},
+	number={2},
+	pages={5607-5614},
+	doi={10.1109/LRA.2022.3158440}
+}
