@@ -38,6 +38,25 @@ My research focuses on enabling robots to perform dexterous manipulation in unst
 <div class='paper-box'>
   <div class='paper-box-image'>
     <div>
+      <div class="badge">RiTA 2026</div>
+      <img src='images/RiTA-2026-portable_gaze_data_collection.webp' alt="Portable data collection system with a handheld gripper and gaze-tracking glasses" width="100%">
+    </div>
+  </div>
+<div class='paper-box-text' markdown="1">
+**A Portable Data Collection System with Human Gaze toward Coarse-to-Fine Imitation Learning**
+
+Joonwoo Hur, **Linan Deng**, Jiung Yang, Nayoung Oh, Kyunggeune Oh, and Daehyung Park
+
+[Paper](https://arxiv.org/abs/2612.12717)
+
+- Developed a portable system that synchronously records gripper actions, human gaze, and visual observations for coarse-to-fine imitation learning without external tracking hardware.
+</div>
+</div>
+
+<!--#################################################################################################################-->
+<div class='paper-box'>
+  <div class='paper-box-image'>
+    <div>
       <div class="badge">NSR 2026</div>
       <img src="https://prevalenter.github.io/dexanytwist.github.io/static/images/head.jpg" alt="DexAnyTwist" width="100%">
     </div>
@@ -180,6 +199,7 @@ Yi Shen, **Linan Deng**, Ye Yuan\*, Fumin Zhang, and Han Ding
 - **Linan Deng**, Yi Shen, Genglin Fan, Xin He, Zhi Li\*, and Ye Yuan. (2022). Design of a Soft Gripper with Improved Microfluidic Tactile Sensors for Classification of Deformable Objects. _IEEE Robotics and Automation Letters_, 7(2), 5607-5614. [Paper](https://ieeexplore.ieee.org/abstract/document/9732681/)
 
 ## Conference Papers
+- Joonwoo Hur, **Linan Deng**, Jiung Yang, Nayoung Oh, Kyunggeune Oh, and Daehyung Park. (2026). A Portable Data Collection System with Human Gaze toward Coarse-to-Fine Imitation Learning. In _International Conference on Robot Intelligence Technology and Applications (RiTA)_. [Paper](https://arxiv.org/abs/2612.12717)
 - **Linan Deng**, Xing Liu, Yunlong Dong, Guijun Ma, Feng Hua, Cheng Cheng, and Zuogong Yue\*. (2025, August). Visual-Tactile Fusion-Driven Diffusion Policy for Robotic Excavation of Semi-buried Object in Granular Media. In _International Conference on Intelligent Robotics and Applications_ (pp. 447-459). Singapore: Springer Nature Singapore. [Paper](https://link.springer.com/content/pdf/10.1007/978-981-95-2101-2_37.pdf?pdf=inline%20link)
 - Jingyu Yang*, Yi Shen, and **Linan Deng**. Continual Contrastive Anomaly Detection under Natural Data Distribution Shifts. In _2023 8th International Conference on Automation, Control and Robotics Engineering (CACRE)_ (pp. 144-149). IEEE. [Paper](https://ieeexplore.ieee.org/abstract/document/10208545/)
 - **Linan Deng**, Yi Shen, Yang Hong, Yunlong Dong, Xin He\*, Ye Yuan, Zhi Li, and Han Ding. (2022, May). Sen-glove: A lightweight wearable glove for hand assistance with soft joint sensing. In _2022 International Conference on Robotics and Automation (ICRA)_ (pp. 5170-5175). IEEE. [Paper](https://ieeexplore.ieee.org/abstract/document/9812412)
