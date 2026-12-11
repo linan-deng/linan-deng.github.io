@@ -1,9 +1,9 @@
 @article{deng2024active,
-  author = {Linan Deng and Jinghao Zhang and Zuogong Yue and Zhi Li and Ye Yuan and Han Ding},
-  title = {Active Learning-Aided Design of a Flexible Tactile Sensor Array for Recognizing Properties of Deformable Objects},
-  year = {2024},
-  journal = {IEEE Transactions on Instrumentation and Measurement},
-  volume = {73},
-  pages = {1--11},
-  url = {https://ieeexplore.ieee.org/abstract/document/10648826/}
+  author    = {Deng, Linan and Zhang, Jinghao and Yue, Zuogong and Li, Zhi and Yuan, Ye and Ding, Han},
+  title     = {Active Learning-Aided Design of a Flexible Tactile Sensor Array for Recognizing Properties of Deformable Objects},
+  journal   = {IEEE Transactions on Instrumentation and Measurement},
+  year      = {2024},
+  volume    = {73},
+  pages     = {1--11},
+  url       = {https://ieeexplore.ieee.org/abstract/document/10648826/}
 }

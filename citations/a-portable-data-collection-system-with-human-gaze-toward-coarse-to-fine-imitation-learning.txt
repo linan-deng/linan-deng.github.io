@@ -1,8 +1,8 @@
 @inproceedings{hur2026a,
-  author = {Joonwoo Hur and Linan Deng and Jiung Yang and Nayoung Oh and Kyunggeune Oh and Daehyung Park},
-  title = {A Portable Data Collection System with Human Gaze toward Coarse-to-Fine Imitation Learning},
-  year = {2026},
-  month = dec,
+  author    = {Hur, Joonwoo and Deng, Linan and Yang, Jiung and Oh, Nayoung and Oh, Kyunggeune and Park, Daehyung},
+  title     = {A Portable Data Collection System with Human Gaze toward Coarse-to-Fine Imitation Learning},
   booktitle = {International Conference on Robot Intelligence Technology and Applications (RiTA)},
-  url = {https://arxiv.org/abs/2612.12717}
+  year      = {2026},
+  month     = dec,
+  url       = {https://arxiv.org/abs/2612.12717}
 }
