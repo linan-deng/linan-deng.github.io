@@ -10,8 +10,6 @@ Genglin Fan, Xiuchuan Tang, Yi Shen, and Linan Deng. (2021, July). Model predict
 
 ## BibTeX
 
-<a href="/citations/model-predictive-control-method-for-multi-motor-system-with-dead-zone.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative model-predictive-control-method-for-multi-motor-system-with-dead-zone.bib %}
 ```

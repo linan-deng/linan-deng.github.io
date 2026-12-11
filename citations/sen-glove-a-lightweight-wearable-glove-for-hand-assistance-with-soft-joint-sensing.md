@@ -10,8 +10,6 @@ Linan Deng, Yi Shen, Yang Hong, Yunlong Dong, Xin He, Ye Yuan, Zhi Li, and Han D
 
 ## BibTeX
 
-<a href="/citations/sen-glove-a-lightweight-wearable-glove-for-hand-assistance-with-soft-joint-sensing.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative sen-glove-a-lightweight-wearable-glove-for-hand-assistance-with-soft-joint-sensing.bib %}
 ```

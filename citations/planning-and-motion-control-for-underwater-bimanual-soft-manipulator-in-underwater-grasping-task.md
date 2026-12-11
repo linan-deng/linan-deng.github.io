@@ -10,8 +10,6 @@ Yi Shen, Ruochen Tai, Jinghao Zhang, Linan Deng, Ye Yuan, Rong Su, Fumin Zhang, 
 
 ## BibTeX
 
-<a href="/citations/planning-and-motion-control-for-underwater-bimanual-soft-manipulator-in-underwater-grasping-task.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative planning-and-motion-control-for-underwater-bimanual-soft-manipulator-in-underwater-grasping-task.bib %}
 ```

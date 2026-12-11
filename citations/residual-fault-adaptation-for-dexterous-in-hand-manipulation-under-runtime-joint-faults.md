@@ -10,8 +10,6 @@ Linan Deng, Xing Liu, Lin Hong, Feng Hua, Guijun Ma, Zuogong Yue, and Fumin Zhan
 
 ## BibTeX
 
-<a href="/citations/residual-fault-adaptation-for-dexterous-in-hand-manipulation-under-runtime-joint-faults.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative residual-fault-adaptation-for-dexterous-in-hand-manipulation-under-runtime-joint-faults.bib %}
 ```

@@ -10,8 +10,6 @@ Joonwoo Hur, Linan Deng, Jiung Yang, Nayoung Oh, Kyunggeune Oh, and Daehyung Par
 
 ## BibTeX
 
-<a href="/citations/a-portable-data-collection-system-with-human-gaze-toward-coarse-to-fine-imitation-learning.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative a-portable-data-collection-system-with-human-gaze-toward-coarse-to-fine-imitation-learning.bib %}
 ```

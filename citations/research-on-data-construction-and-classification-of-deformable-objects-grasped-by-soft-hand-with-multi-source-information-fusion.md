@@ -10,8 +10,6 @@ Ming Liu, Yang Hong, and Linan Deng. (2022, August). Research on data constructi
 
 ## BibTeX
 
-<a href="/citations/research-on-data-construction-and-classification-of-deformable-objects-grasped-by-soft-hand-with-multi-source-information-fusion.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative research-on-data-construction-and-classification-of-deformable-objects-grasped-by-soft-hand-with-multi-source-information-fusion.bib %}
 ```

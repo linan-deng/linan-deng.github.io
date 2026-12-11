@@ -10,8 +10,6 @@ Linan Deng, Xing Liu, Yunlong Dong, Guijun Ma, Feng Hua, Cheng Cheng, and Zuogon
 
 ## BibTeX
 
-<a href="/citations/visual-tactile-fusion-driven-diffusion-policy-for-robotic-excavation-of-semi-buried-object-in-granular-media.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative visual-tactile-fusion-driven-diffusion-policy-for-robotic-excavation-of-semi-buried-object-in-granular-media.bib %}
 ```

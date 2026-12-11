@@ -10,8 +10,6 @@ Jingyu Yang, Yi Shen, and Linan Deng. Continual Contrastive Anomaly Detection un
 
 ## BibTeX
 
-<a href="/citations/continual-contrastive-anomaly-detection-under-natural-data-distribution-shifts.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative continual-contrastive-anomaly-detection-under-natural-data-distribution-shifts.bib %}
 ```

@@ -10,8 +10,6 @@ Linan Deng, Jinghao Zhang, Zuogong Yue, Zhi Li, Ye Yuan, and Han Ding. (2024). A
 
 ## BibTeX
 
-<a href="/citations/active-learning-aided-design-of-a-flexible-tactile-sensor-array-for-recognizing-properties-of-deformable-objects.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative active-learning-aided-design-of-a-flexible-tactile-sensor-array-for-recognizing-properties-of-deformable-objects.bib %}
 ```

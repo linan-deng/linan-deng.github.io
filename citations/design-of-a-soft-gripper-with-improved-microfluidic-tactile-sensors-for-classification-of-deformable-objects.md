@@ -10,8 +10,6 @@ Linan Deng, Yi Shen, Genglin Fan, Xin He, Zhi Li, and Ye Yuan. (2022). Design of
 
 ## BibTeX
 
-<a href="/citations/design-of-a-soft-gripper-with-improved-microfluidic-tactile-sensors-for-classification-of-deformable-objects.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative design-of-a-soft-gripper-with-improved-microfluidic-tactile-sensors-for-classification-of-deformable-objects.bib %}
 ```

@@ -10,8 +10,6 @@ Linan Deng, Yasen Wang, Zuogong Yue, and Zhi Li. (2025). A Robotic Tactile Excav
 
 ## BibTeX
 
-<a href="/citations/a-robotic-tactile-excavation-system-for-excavating-objects-buried-in-granular-materials.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative a-robotic-tactile-excavation-system-for-excavating-objects-buried-in-granular-materials.bib %}
 ```

@@ -10,8 +10,6 @@ Xing Liu, Yunlong Dong, Jun Wan, Linan Deng, Feng Hua, Yi Shen, Min Yu, Guijun M
 
 ## BibTeX
 
-<a href="/citations/dexanytwist-learning-general-dexterous-twisting-with-hybrid-manipulation-system-identification.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative dexanytwist-learning-general-dexterous-twisting-with-hybrid-manipulation-system-identification.bib %}
 ```

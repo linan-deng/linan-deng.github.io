@@ -10,8 +10,6 @@ Yi Shen, Linan Deng, Ye Yuan, Fumin Zhang, and Han Ding. (2022). Kinematic Contr
 
 ## BibTeX
 
-<a href="/citations/kinematic-control-for-crossed-fiber-reinforced-soft-manipulator-using-sparse-bayesian-learning.bib" download>Download BibTeX</a>
-
 ```bibtex
 {% include_relative kinematic-control-for-crossed-fiber-reinforced-soft-manipulator-using-sparse-bayesian-learning.bib %}
 ```
