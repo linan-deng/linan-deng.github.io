@@ -34,6 +34,24 @@ My research focuses on enabling robots to perform dexterous manipulation in unst
 
 # 📝 Publications
 
+<div class='paper-box'>
+  <div class='paper-box-image'>
+    <div>
+      <div class="badge">Neurocomputing 2027</div>
+      <img src='images/Neurocomputing-2027-in_hand_reorientation.jpg' alt="Framework for planning and executing sequences of in-hand rotation policies" width="100%">
+    </div>
+  </div>
+<div class='paper-box-text' markdown="1">
+**Leveraging large language models for policy sequence planning in in-hand reorientation**
+
+Xing Liu, Jun Wan, **Linan Deng**, Yunlong Dong, and Zelin Deng
+
+[Paper](https://doi.org/10.1016/j.neucom.2026.135810)
+
+- A language model sequences learned rotation policies to move a cube to a target orientation, checks whether the plan can be executed, and replans using feedback from the hand.
+</div>
+</div>
+
 <!--#################################################################################################################-->
 <div class='paper-box'>
   <div class='paper-box-image'>
@@ -190,6 +208,7 @@ Yi Shen, **Linan Deng**, Ye Yuan\*, Fumin Zhang, and Han Ding
 <!--#################################################################################################################-->
 
 ## Journal Papers
+- Xing Liu, Jun Wan, **Linan Deng**, Yunlong Dong, and Zelin Deng. (2027). Leveraging large language models for policy sequence planning in in-hand reorientation. _Neurocomputing_, 714, 135810. [Paper](https://doi.org/10.1016/j.neucom.2026.135810)
 - **Linan Deng**, Xing Liu, Lin Hong, Feng Hua, Guijun Ma, Zuogong Yue\*, and Fumin Zhang. Residual Fault Adaptation for Dexterous In-Hand Manipulation Under Runtime Joint Faults. (Under review) [Paper](https://arxiv.org/abs/2609.17404)
 - Xing Liu, Yunlong Dong, Jun Wan, **Linan Deng**, Feng Hua, Yi Shen, Min Yu, Guijun Ma, Cheng Cheng, Haitao Song, Han Ding, and Ye Yuan\*. (2026). DexAnyTwist: Learning General Dexterous Twisting with Hybrid Manipulation System Identification. _National Science Review_, nwag351. [Paper](https://academic.oup.com/nsr/advance-article/doi/10.1093/nsr/nwag351/8704707) \| [Project](https://prevalenter.github.io/dexanytwist.github.io)
 - **Linan Deng**, Yasen Wang, Zuogong Yue, and Zhi Li\*. (2025). A Robotic Tactile Excavation System for Excavating Objects Buried in Granular Materials. _IEEE/ASME Transactions on Mechatronics_, 30(6), 7112-7124. [Paper](https://ieeexplore.ieee.org/document/10884066)
