@@ -1,5 +1,5 @@
 @article{liu2026dexanytwist,
-  author    = {Liu, Xing and Dong, Yunlong and Wan, Jun and Deng, Linan and Hua, Feng and Shen, Yi and Yu, Min and Ma, Guijun and Cheng, Cheng and Song, Haitao and others},
+  author    = {Liu, Xing and Dong, Yunlong and Wan, Jun and Deng, Linan and Hua, Feng and Shen, Yi and Yu, Min and Ma, Guijun and Cheng, Cheng and Song, Haitao and Ding, Han and Yuan, Ye},
   title     = {DexAnyTwist: Learning General Dexterous Twisting with Hybrid Manipulation System Identification},
   journal   = {National Science Review},
   year      = {2026},
