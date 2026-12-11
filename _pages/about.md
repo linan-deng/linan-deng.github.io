@@ -39,7 +39,7 @@ My research focuses on enabling robots to perform dexterous manipulation in unst
   <div class='paper-box-image'>
     <div>
       <div class="badge">RiTA 2026</div>
-      <img src='images/RiTA-2026-portable_gaze_data_collection.webp' alt="Portable data collection system with a handheld gripper and gaze-tracking glasses" width="100%">
+      <img src='images/RiTA-2026-portable_gaze_data_collection.jpg' alt="Portable data collection system with a handheld gripper and gaze-tracking glasses" width="100%">
     </div>
   </div>
 <div class='paper-box-text' markdown="1">
