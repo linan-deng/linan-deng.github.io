@@ -45,7 +45,7 @@ My research focuses on enabling robots to perform dexterous manipulation in unst
 <div class='paper-box-text' markdown="1">
 **Leveraging large language models for policy sequence planning in in-hand reorientation**
 
-Xing Liu, Jun Wan, **Linan Deng**, Yunlong Dong, and Zelin Deng
+Xing Liu, Jun Wan, **Linan Deng**, Yunlong Dong, and Zelin Deng\*
 
 [Paper](https://doi.org/10.1016/j.neucom.2026.135810) \| [Cite](/citations/leveraging-large-language-models-for-policy-sequence-planning-in-in-hand-reorientation.txt)
 
@@ -226,7 +226,7 @@ Yi Shen, **Linan Deng**, Ye Yuan\*, Fumin Zhang, and Han Ding
 <!--#################################################################################################################-->
 
 ## Journal Papers
-- Xing Liu, Jun Wan, **Linan Deng**, Yunlong Dong, and Zelin Deng. (2027). Leveraging large language models for policy sequence planning in in-hand reorientation. _Neurocomputing_, 714, 135810. [Paper](https://doi.org/10.1016/j.neucom.2026.135810) \| [Cite](/citations/leveraging-large-language-models-for-policy-sequence-planning-in-in-hand-reorientation.txt)
+- Xing Liu, Jun Wan, **Linan Deng**, Yunlong Dong, and Zelin Deng\*. (2027). Leveraging large language models for policy sequence planning in in-hand reorientation. _Neurocomputing_, 714, 135810. [Paper](https://doi.org/10.1016/j.neucom.2026.135810) \| [Cite](/citations/leveraging-large-language-models-for-policy-sequence-planning-in-in-hand-reorientation.txt)
 - Guijun Ma, Yuzhe Wang, Xiaoyou Duan, Ke Li, Kaiqi Fang, Xing Liu, **Linan Deng**, Ye Yuan\*, and Han Ding. (2026). Transfer Learning for Robotic Dexterous Manipulation: A Survey Across Environment, Embodiment, Object, and Skill Dimensions. _IEEE Transactions on Systems, Man, and Cybernetics: Systems_, 1-18. [Paper](https://ieeexplore.ieee.org/abstract/document/11829446) \| [Cite](/citations/transfer-learning-for-robotic-dexterous-manipulation-a-survey-across-environment-embodiment-object-and-skill-dimensions.txt)
 - **Linan Deng**, Xing Liu, Lin Hong, Feng Hua, Guijun Ma, Zuogong Yue\*, and Fumin Zhang. Residual Fault Adaptation for Dexterous In-Hand Manipulation Under Runtime Joint Faults. (Under review) [Paper](https://arxiv.org/abs/2609.17404) \| [Cite](/citations/residual-fault-adaptation-for-dexterous-in-hand-manipulation-under-runtime-joint-faults.txt)
 - Xing Liu, Yunlong Dong, Jun Wan, **Linan Deng**, Feng Hua, Yi Shen, Min Yu, Guijun Ma, Cheng Cheng, Haitao Song, Han Ding, and Ye Yuan\*. (2026). DexAnyTwist: Learning General Dexterous Twisting with Hybrid Manipulation System Identification. _National Science Review_, nwag351. [Paper](https://academic.oup.com/nsr/advance-article/doi/10.1093/nsr/nwag351/8704707) \| [Cite](/citations/dexanytwist-learning-general-dexterous-twisting-with-hybrid-manipulation-system-identification.txt) \| [Project](https://prevalenter.github.io/dexanytwist.github.io)
