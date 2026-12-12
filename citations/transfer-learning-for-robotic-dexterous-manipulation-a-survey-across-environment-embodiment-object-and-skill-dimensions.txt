@@ -1,0 +1,9 @@
+@article{ma2026transfer,
+  author = {Ma, Guijun and Wang, Yuzhe and Duan, Xiaoyou and Li, Ke and Fang, Kaiqi and Liu, Xing and Deng, Linan and Yuan, Ye and Ding, Han},
+  title = {Transfer Learning for Robotic Dexterous Manipulation: A Survey Across Environment, Embodiment, Object, and Skill Dimensions},
+  journal = {IEEE Transactions on Systems, Man, and Cybernetics: Systems},
+  year = {2026},
+  pages = {1--18},
+  doi = {10.1109/TSMC.2026.3757860},
+  url = {https://ieeexplore.ieee.org/abstract/document/11829446}
+}
