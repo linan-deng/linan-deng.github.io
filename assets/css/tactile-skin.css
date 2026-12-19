@@ -14,11 +14,12 @@
   pointer-events: none;
 }
 
-/* live pressure trace: docked under the profile links in the sidebar, or
-   (class is-floating) a pop-up in the bottom-right corner while the skin is touched */
+/* live pressure trace: docked between the bio and the profile links in the sidebar,
+   or (class is-floating) a pop-up in the bottom-right corner while the skin is touched.
+   The negative top margin trims the bio's 20px bottom margin to 14px. */
 .tactile-monitor {
   box-sizing: border-box;
-  margin-top: 0.9em;
+  margin: -6px 0 14px;
   padding: 5px 7px 4px;
   border: 1px solid #e1e4e8;
   border-radius: 6px;

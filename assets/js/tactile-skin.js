@@ -41,9 +41,9 @@
   canvas.setAttribute('aria-hidden', 'true');
   document.body.insertBefore(canvas, document.body.firstChild);
 
-  /* live trace of the peak pressure, docked in the sidebar under the profile links;
-     where the sidebar is not a column or too tall for the window, it pops up in the
-     bottom-right corner while the skin is touched */
+  /* live trace of the peak pressure, docked in the sidebar between the bio and the
+     profile links; where the sidebar is not a column, or would no longer fit the
+     window with it, it pops up in the bottom-right corner while the skin is touched */
   var TRACE = { h: 24, samples: 150 };
   var trace = new Float32Array(TRACE.samples), traceHead = 0, traceAcc = 0, traceQuiet = TRACE.samples;
   var traceScale = 1, traceW = 0, traceInk = null, monitorAwake = false;
@@ -65,7 +65,7 @@
   monitor.appendChild(monitorHead);
   monitor.appendChild(traceCanvas);
   var monitorSpot = document.querySelector('.author__urls-wrapper');
-  if (monitorSpot) monitorSpot.parentNode.insertBefore(monitor, monitorSpot.nextSibling);
+  if (monitorSpot) monitorSpot.parentNode.insertBefore(monitor, monitorSpot);
 
   function colorAt(t) {
     for (var i = 1; i < STOPS.length; i++) {
@@ -123,12 +123,13 @@
     if (!monitorSpot) return;
     var floating = !(window.matchMedia && window.matchMedia('(min-width: 57.8125em)').matches);
     monitor.classList.remove('is-floating');
-    monitorSpot.parentNode.insertBefore(monitor, monitorSpot.nextSibling);
+    monitorSpot.parentNode.insertBefore(monitor, monitorSpot);
     var bar = monitor.closest ? monitor.closest('.sidebar') : null;
     if (!floating && bar) {
-      /* where the bottom of the monitor sits once the sticky sidebar has stopped */
+      /* the monitor must not push the profile links below the window once the
+         sticky sidebar has stopped */
       var b = bar.getBoundingClientRect(), stuck = parseFloat(getComputedStyle(bar).top) || 0;
-      floating = Math.max(b.top, stuck) + monitor.getBoundingClientRect().bottom - b.top > window.innerHeight - 8;
+      floating = Math.max(b.top, stuck) + b.height > window.innerHeight - 8;
     }
     if (floating) {
       /* the sidebar is transformed, which would pin a fixed child to it, not to the window */
