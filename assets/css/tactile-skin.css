@@ -20,9 +20,9 @@
   max-width: 260px;
   margin: 6px 0 0;
   padding: 5px 7px 4px;
-  border: 1px solid #e4dfd4;
+  border: 1px solid #e1e4e8;
   border-radius: 6px;
-  background: rgba(255, 253, 248, 0.85);
+  background: rgba(255, 255, 255, 0.85);
   color: #6a737d;
   font: 11px/1.4 Monaco, Consolas, "Lucida Console", monospace;
   transition: border-color 0.3s, opacity 0.3s, transform 0.3s;

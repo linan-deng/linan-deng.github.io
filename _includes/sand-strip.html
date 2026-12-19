@@ -1,9 +1,17 @@
-<section class="sandbar" id="sandbar" aria-label="Sand painting: pick a colour, then press and hold on the strip to pour sand">
-  <canvas id="sandbar-canvas"></canvas>
-  <div class="sandbar__hud">
-    <span class="sandbar__palette" id="sandbar-palette" role="group" aria-label="Sand colour"></span>
-    <button type="button" class="sandbar__reset" id="sandbar-reset">start over</button>
+<section class="sandbar" id="sandbar" aria-label="Sand painting: pick a colour on the bar, then press and hold on the strip to pour sand">
+  <div class="sandbar__bar">
+    <span class="sandbar__colours">
+      <span class="sandbar__hue" id="sandbar-hue" role="slider" tabindex="0" aria-label="Sand colour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="sandbar__knob"></span></span>
+      <button type="button" class="sandbar__rainbow" id="sandbar-rainbow" aria-pressed="false" title="Rainbow: the colour moves along the bar as you pour"></button>
+    </span>
+    <span class="sandbar__tools">
+      <button type="button" class="sandbar__btn" id="sandbar-undo" title="Take back the last stroke, clear or reset (ctrl+z)" disabled>undo</button>
+      <button type="button" class="sandbar__btn" id="sandbar-clear" title="Let all the sand run out and paint on an empty strip">clear</button>
+      <button type="button" class="sandbar__btn" id="sandbar-reset" title="Brush the painting away and bring the words back">reset</button>
+      <button type="button" class="sandbar__btn" id="sandbar-save" title="Download the painting as a picture (PNG)">save</button>
+    </span>
   </div>
+  <div class="sandbar__box"><canvas id="sandbar-canvas"></canvas></div>
 </section>
-<p class="sandbar__hint" id="sandbar-hint">pick a colour · press and hold to pour sand · drag to paint</p>
+<p class="sandbar__hint" id="sandbar-hint">press and hold to pour sand · drag to paint · right-drag or ← → change the colour · ctrl+z undoes</p>
 <script src="assets/js/sand-strip.js"></script>

@@ -1,8 +1,8 @@
 /* ==========================================================================
    Day / night theme
-   Both themes get a warm, sand-tinted page with a faint grain; apart from
-   that, light mode keeps the original theme, and the dark palette below only
-   applies when <html data-theme="dark"> is set by the toggle.
+   Light mode keeps the original theme and its plain white page. The dark
+   palette below, a warm sand-tinted page with a faint grain, only applies
+   when <html data-theme="dark"> is set by the toggle.
    ========================================================================== */
 
 /* ---------- toggle button (both themes) ---------- */
@@ -54,12 +54,12 @@ html.theme-animate .greedy-nav {
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
-/* ---------- sand tone (both themes) ----------
-   A warm page colour with a faint, static grain of sand instead of flat white
-   or black. The grain is a small SVG noise tile that the browser draws once. */
+/* ---------- page colour ----------
+   White and plain in light mode. The dark theme sets its own colour and a
+   faint, static grain of sand: a small SVG noise tile the browser draws once. */
 html {
-  --page: #f9f6ef;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.33 0 0 0 0 0.2 0 0 0 0.9 -0.5'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  --page: #fff;
+  --grain: none;
   background-color: var(--page);
   background-image: var(--grain);
 }
@@ -69,7 +69,7 @@ html {
   background-image: var(--grain);
 }
 
-/* let the masthead's grain show through the navigation bar */
+/* let the masthead's grain (dark theme) show through the navigation bar */
 .greedy-nav {
   background: transparent;
 }
