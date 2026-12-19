@@ -1,0 +1,234 @@
+/* ==========================================================================
+   Day / night theme
+   Light mode keeps the original theme untouched; everything below only
+   applies when <html data-theme="dark"> is set by the toggle.
+   ========================================================================== */
+
+/* ---------- toggle button (both themes) ---------- */
+.masthead__inner-wrap {
+  position: relative;
+}
+
+.masthead__menu {
+  margin-right: 2.6em; /* leave room for the toggle */
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.5em;
+  transform: translateY(-50%);
+  width: 2em;
+  height: 2em;
+  padding: 0;
+  border: 1px solid #d0d4d8;
+  border-radius: 50%;
+  background: transparent;
+  color: #7a8288;
+  font-size: 1em;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+.theme-toggle:hover {
+  color: #224b8d;
+  border-color: #224b8d;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid #224b8d;
+  outline-offset: 2px;
+}
+
+.theme-toggle .icon-sun { display: none; }
+.theme-toggle .icon-moon { display: inline; }
+html[data-theme="dark"] .theme-toggle .icon-sun { display: inline; }
+html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+html.theme-animate,
+html.theme-animate body,
+html.theme-animate .masthead,
+html.theme-animate .greedy-nav {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+/* ---------- dark palette ---------- */
+html[data-theme="dark"] {
+  --bg: #15171c;
+  --surface: #1d2027;
+  --text: #c5ccd3;
+  --text-strong: #e8ecf0;
+  --muted: #8a939c;
+  --border: #2e333b;
+  --link: #7fb0ff;
+  --link-hover: #a9c9ff;
+  color-scheme: dark;
+  background-color: var(--bg);
+}
+
+html[data-theme="dark"] body {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6,
+html[data-theme="dark"] strong,
+html[data-theme="dark"] b,
+html[data-theme="dark"] .author__name {
+  color: var(--text-strong);
+}
+
+html[data-theme="dark"] a { color: var(--link); }
+html[data-theme="dark"] a:hover { color: var(--link-hover); }
+html[data-theme="dark"] a:visited { color: #b4a8ff; }
+
+html[data-theme="dark"] .page__content h1,
+html[data-theme="dark"] hr {
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] ::selection {
+  color: #000;
+  background: #c5ccd3;
+}
+
+/* masthead & navigation */
+html[data-theme="dark"] .masthead {
+  background-color: var(--bg);
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .greedy-nav {
+  background: var(--bg);
+}
+
+html[data-theme="dark"] .greedy-nav a,
+html[data-theme="dark"] .greedy-nav a:visited {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .greedy-nav a:hover {
+  color: var(--text-strong);
+}
+
+html[data-theme="dark"] .greedy-nav .hidden-links {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .greedy-nav .hidden-links:before {
+  border-color: var(--border) transparent;
+}
+
+html[data-theme="dark"] .greedy-nav .hidden-links:after {
+  border-color: var(--surface) transparent;
+}
+
+html[data-theme="dark"] .greedy-nav .hidden-links li {
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .greedy-nav .hidden-links a:hover {
+  background: #2a2f38;
+}
+
+html[data-theme="dark"] .theme-toggle {
+  border-color: var(--border);
+  color: #f2c94c;
+}
+
+html[data-theme="dark"] .theme-toggle:hover {
+  border-color: #f2c94c;
+}
+
+/* sidebar */
+html[data-theme="dark"] .author__avatar img {
+  border-color: var(--border);
+}
+
+/* the dropdown box only exists below the theme's $large breakpoint (925px) */
+@media (max-width: 57.8124em) {
+  html[data-theme="dark"] .author__urls {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+}
+
+html[data-theme="dark"] .author__urls:before {
+  border-color: var(--border) transparent;
+}
+
+html[data-theme="dark"] .author__urls:after {
+  border-color: var(--surface) transparent;
+}
+
+html[data-theme="dark"] .author__urls a,
+html[data-theme="dark"] .author__urls a:visited,
+html[data-theme="dark"] .author__urls li {
+  color: var(--text);
+}
+
+html[data-theme="dark"] .author__urls a:hover {
+  color: var(--link-hover);
+}
+
+html[data-theme="dark"] .author__urls .fa-github,
+html[data-theme="dark"] .author__urls .fa-github-square {
+  color: var(--text-strong);
+}
+
+html[data-theme="dark"] .btn--inverse {
+  background-color: var(--surface);
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+/* publications */
+html[data-theme="dark"] .paper-box {
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .paper-box-image img {
+  box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.6);
+  background-color: #fff; /* keep transparent figures readable */
+}
+
+/* code, quotes, tables, collapsible blocks */
+html[data-theme="dark"] code,
+html[data-theme="dark"] pre,
+html[data-theme="dark"] .highlight {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+html[data-theme="dark"] blockquote {
+  border-left-color: #4a525c;
+}
+
+html[data-theme="dark"] thead,
+html[data-theme="dark"] th {
+  background-color: var(--surface);
+}
+
+html[data-theme="dark"] td {
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .container {
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .container .header {
+  background-color: var(--surface);
+}
+
+html[data-theme="dark"] figcaption {
+  color: var(--muted);
+}

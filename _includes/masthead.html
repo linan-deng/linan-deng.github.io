@@ -12,5 +12,29 @@
         <ul class="hidden-links hidden"></ul>
       </nav>
     </div>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle day / night mode">
+      <span class="icon-moon"><i class="fas fa-moon" aria-hidden="true"></i></span>
+      <span class="icon-sun"><i class="fas fa-sun" aria-hidden="true"></i></span>
+    </button>
+    <script>
+      (function () {
+        var btn = document.getElementById('theme-toggle');
+        var root = document.documentElement;
+        function sync() {
+          var dark = root.getAttribute('data-theme') === 'dark';
+          btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+          btn.title = dark ? 'Switch to day mode' : 'Switch to night mode';
+        }
+        sync();
+        btn.addEventListener('click', function () {
+          var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          root.classList.add('theme-animate');
+          root.setAttribute('data-theme', next);
+          try { localStorage.setItem('theme', next); } catch (e) {}
+          sync();
+          setTimeout(function () { root.classList.remove('theme-animate'); }, 300);
+        });
+      })();
+    </script>
   </div>
 </div>
