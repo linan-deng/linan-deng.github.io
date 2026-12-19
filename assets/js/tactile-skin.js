@@ -19,6 +19,7 @@
   var TAU = Math.PI * 2;
   var MAX_PIXELS = 6e6;                                /* cap on the canvas backing store */
   var DECAY_S = 0.55;                                  /* pressure fades with this time constant */
+  var REST = { decay: 0.3, fade: 0.3 };                /* faster fading once the skin is left alone */
   var SLIDE = { amp: 0.32, gain: 0.4, fast: 1500, sigma: 28 }; /* gliding: faster is harder */
   var HOLD = { amp: 0.95, sigma: 30 };                 /* mouse button / finger held down */
   var WAVE = { speed: 330, life: 1.25, width: 12, amp: 0.55 };
@@ -214,8 +215,12 @@
     var len = Math.sqrt(dragX * dragX + dragY * dragY);
     if (len > DRAG.max) { dragX *= DRAG.max / len; dragY *= DRAG.max / len; }
 
-    /* pressure spreads a little to neighbouring taxels and decays; the grid fades out */
-    var decay = Math.exp(-dt / DECAY_S), spread = Math.min(0.3, 12 * dt), fade = Math.exp(-dt / REVEAL.fade);
+    /* pressure spreads a little to neighbouring taxels and decays; the grid fades out.
+       Once nothing is gliding, pressing or rippling, both go faster, so the trail of a
+       resting pointer clears up quickly while the trail behind a moving one stays long */
+    var idle = !slide && !ptr.down && !waves.length;
+    var decay = Math.exp(-dt / (idle ? REST.decay : DECAY_S)), spread = Math.min(0.3, 12 * dt);
+    var fade = Math.exp(-dt / (idle ? REST.fade : REVEAL.fade));
     peak = 0;
     gridPeak = 0;
     for (var j = 0; j < rows; j++) {
