@@ -14,56 +14,94 @@
   pointer-events: none;
 }
 
-.tactile-readout {
+/* live pressure trace: docked under the profile links in the sidebar, or
+   (class is-floating) a pop-up in the bottom-right corner while the skin is touched */
+.tactile-monitor {
+  box-sizing: border-box;
+  margin-top: 0.9em;
+  padding: 5px 7px 4px;
+  border: 1px solid #e1e4e8;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #6a737d;
+  font: 11px/1.4 Monaco, Consolas, "Lucida Console", monospace;
+  transition: border-color 0.3s, opacity 0.3s, transform 0.3s;
+}
+
+.tactile-monitor.is-floating {
   position: fixed;
   right: 14px;
   bottom: 14px;
   z-index: 30;
-  padding: 4px 10px 4px 22px;
-  border: 1px solid #e1e4e8;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
+  width: 220px;
+  margin: 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  color: #57606a;
-  font: 11px/1.5 Monaco, Consolas, "Lucida Console", monospace;
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity 0.3s, transform 0.3s;
   pointer-events: none;
 }
 
-.tactile-readout::before {
-  content: "";
-  position: absolute;
-  left: 9px;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  margin-top: -3.5px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #4662d7, #1ae4b6, #fb8022);
-}
-
-.tactile-readout.is-on {
+.tactile-monitor.is-floating.is-awake {
   opacity: 1;
   transform: none;
 }
 
-html[data-theme="dark"] .tactile-readout {
+.tactile-monitor__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+
+.tactile-monitor__head::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4662d7, #1ae4b6, #fb8022);
+  transition: box-shadow 0.3s;
+}
+
+.tactile-monitor__value {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.tactile-monitor__trace {
+  display: block;
+  width: 100%;
+  height: 24px;
+}
+
+.tactile-monitor.is-live {
+  border-color: #b5e8dc;
+}
+
+.tactile-monitor.is-live .tactile-monitor__head::before {
+  box-shadow: 0 0 0 3px rgba(26, 228, 182, 0.25);
+}
+
+html[data-theme="dark"] .tactile-monitor {
   border-color: #2e333b;
-  background: rgba(29, 32, 39, 0.9);
-  color: #c5ccd3;
+  background: rgba(29, 32, 39, 0.85);
+  color: #8a939c;
+}
+
+html[data-theme="dark"] .tactile-monitor.is-live {
+  border-color: #2f6b5e;
 }
 
 @media (max-width: 600px) {
-  .tactile-readout {
+  .tactile-monitor {
     display: none;
   }
 }
 
 @media print {
   .tactile-skin,
-  .tactile-readout {
+  .tactile-monitor {
     display: none !important;
   }
 }

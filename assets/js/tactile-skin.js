@@ -19,7 +19,7 @@
   var TAU = Math.PI * 2;
   var MAX_PIXELS = 6e6;                                /* cap on the canvas backing store */
   var DECAY_S = 0.55;                                  /* pressure fades with this time constant */
-  var SLIDE = { amp: 0.62, sigma: 28 };                /* cursor gliding over the skin */
+  var SLIDE = { amp: 0.32, gain: 0.4, fast: 1500, sigma: 28 }; /* gliding: faster is harder */
   var HOLD = { amp: 0.95, sigma: 30 };                 /* mouse button / finger held down */
   var WAVE = { speed: 330, life: 1.25, width: 12, amp: 0.55 };
   var REVEAL = { radius: 120, press: 170, fade: 0.5 }; /* the grid shows up near the cursor */
@@ -41,10 +41,31 @@
   canvas.setAttribute('aria-hidden', 'true');
   document.body.insertBefore(canvas, document.body.firstChild);
 
-  var readout = document.createElement('div');
-  readout.className = 'tactile-readout';
-  readout.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(readout);
+  /* live trace of the peak pressure, docked in the sidebar under the profile links;
+     where the sidebar is not a column or too tall for the window, it pops up in the
+     bottom-right corner while the skin is touched */
+  var TRACE = { h: 24, samples: 150 };
+  var trace = new Float32Array(TRACE.samples), traceHead = 0, traceAcc = 0, traceQuiet = TRACE.samples;
+  var traceScale = 1, traceW = 0, traceInk = null, monitorAwake = false;
+  var monitor = document.createElement('div');
+  monitor.className = 'tactile-monitor';
+  monitor.setAttribute('aria-hidden', 'true');
+  var monitorHead = document.createElement('div');
+  monitorHead.className = 'tactile-monitor__head';
+  var monitorLabel = document.createElement('span');
+  monitorLabel.textContent = 'tactile skin';
+  var monitorValue = document.createElement('span');
+  monitorValue.className = 'tactile-monitor__value';
+  monitorValue.textContent = '0.00';
+  var traceCanvas = document.createElement('canvas');
+  traceCanvas.className = 'tactile-monitor__trace';
+  var traceCtx = traceCanvas.getContext('2d');
+  monitorHead.appendChild(monitorLabel);
+  monitorHead.appendChild(monitorValue);
+  monitor.appendChild(monitorHead);
+  monitor.appendChild(traceCanvas);
+  var monitorSpot = document.querySelector('.author__urls-wrapper');
+  if (monitorSpot) monitorSpot.parentNode.insertBefore(monitor, monitorSpot.nextSibling);
 
   function colorAt(t) {
     for (var i = 1; i < STOPS.length; i++) {
@@ -93,7 +114,39 @@
     for (var k = 0; k < 64; k++) buckets.push([]);
     for (k = 0; k < 16; k++) gridBuckets.push([]);
     buildColors();
+    placeMonitor();
+    sizeTrace();
     render();
+  }
+
+  function placeMonitor() {
+    if (!monitorSpot) return;
+    var floating = !(window.matchMedia && window.matchMedia('(min-width: 57.8125em)').matches);
+    monitor.classList.remove('is-floating');
+    monitorSpot.parentNode.insertBefore(monitor, monitorSpot.nextSibling);
+    var bar = monitor.closest ? monitor.closest('.sidebar') : null;
+    if (!floating && bar) {
+      /* where the bottom of the monitor sits once the sticky sidebar has stopped */
+      var b = bar.getBoundingClientRect(), stuck = parseFloat(getComputedStyle(bar).top) || 0;
+      floating = Math.max(b.top, stuck) + monitor.getBoundingClientRect().bottom - b.top > window.innerHeight - 8;
+    }
+    if (floating) {
+      /* the sidebar is transformed, which would pin a fixed child to it, not to the window */
+      monitor.classList.add('is-floating');
+      document.body.appendChild(monitor);
+    }
+  }
+
+  function sizeTrace() {
+    traceScale = Math.min(window.devicePixelRatio || 1, 2);
+    traceW = traceCanvas.clientWidth;
+    if (!traceW) return;
+    traceCanvas.width = Math.round(traceW * traceScale);
+    traceCanvas.height = Math.round(TRACE.h * traceScale);
+    /* the line takes the colormap: blue at rest, red at full pressure */
+    traceInk = traceCtx.createLinearGradient(0, traceCanvas.height, 0, 0);
+    for (var s = 0; s <= 4; s++) traceInk.addColorStop(s / 4, 'rgb(' + colorAt(0.18 + 0.82 * s / 4) + ')');
+    drawTrace();
   }
 
   function box(cx, cy, r) {
@@ -147,8 +200,9 @@
 
   function step(dt) {
     var slide = sliding(performance.now());
+    var speed = Math.sqrt(ptr.vx * ptr.vx + ptr.vy * ptr.vy);
     if (ptr.down) addPressure(ptr.x, ptr.y, HOLD.amp, HOLD.sigma);
-    else if (slide) addPressure(ptr.x, ptr.y, SLIDE.amp, SLIDE.sigma);
+    else if (slide) addPressure(ptr.x, ptr.y, SLIDE.amp + SLIDE.gain * Math.min(1, speed / SLIDE.fast), SLIDE.sigma);
     if (slide) reveal(ptr.x, ptr.y, REVEAL.radius, Math.min(1, 14 * dt));
     for (var w = waves.length - 1; w >= 0; w--) {
       if (!propagate(waves[w], dt)) waves.splice(w, 1);
@@ -225,16 +279,56 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  function updateReadout(t) {
-    if (t - lastReadout < 120) return;
-    lastReadout = t;
-    if (peak > 0.05) {
-      readout.textContent = 'tactile skin \u00b7 ' + (cols * rows).toLocaleString('en-US') +
-        ' taxels \u00b7 peak ' + peak.toFixed(2);
-      readout.classList.add('is-on');
-    } else {
-      readout.classList.remove('is-on');
+  function drawTrace() {
+    var w = traceCanvas.width, h = traceCanvas.height, pad = 2 * traceScale, n = TRACE.samples;
+    traceCtx.clearRect(0, 0, w, h);
+    traceCtx.fillStyle = 'rgba(128,128,128,0.2)';
+    traceCtx.fillRect(0, Math.round(h / 2), w, Math.max(1, Math.round(traceScale / 2)));
+    traceCtx.beginPath();
+    for (var s = 0; s < n; s++) {
+      var x = s / (n - 1) * w, y = h - pad - Math.min(1, trace[(traceHead + s) % n]) * (h - 2 * pad);
+      if (s) traceCtx.lineTo(x, y);
+      else traceCtx.moveTo(x, y);
     }
+    traceCtx.lineWidth = 1.4 * traceScale;
+    traceCtx.lineJoin = 'round';
+    traceCtx.strokeStyle = traceInk;
+    traceCtx.stroke();
+    traceCtx.lineTo(w, h);
+    traceCtx.lineTo(0, h);
+    traceCtx.closePath();
+    traceCtx.globalAlpha = 0.18;
+    traceCtx.fillStyle = traceInk;
+    traceCtx.fill();
+    traceCtx.globalAlpha = 1;
+  }
+
+  function updateMonitor(t, dt) {
+    if (!traceW) return;
+    /* one sample every 1/60 s, whatever the display's frame rate */
+    for (traceAcc += dt; traceAcc >= 1 / 60; traceAcc -= 1 / 60) {
+      trace[traceHead] = peak;
+      traceHead = (traceHead + 1) % TRACE.samples;
+      traceQuiet = peak < 0.01 ? traceQuiet + 1 : 0;
+    }
+    drawTrace();
+    if (!monitorAwake && peak > 0.05) {
+      monitorAwake = true;
+      monitor.classList.add('is-awake');
+    }
+    if (t - lastReadout >= 120) {
+      lastReadout = t;
+      monitorValue.textContent = (peak < 0.01 ? 0 : peak).toFixed(2);
+      if (peak > 0.05) monitor.classList.add('is-live');
+      else monitor.classList.remove('is-live');
+    }
+  }
+
+  function restMonitor() {
+    monitorAwake = false;
+    monitorValue.textContent = '0.00';
+    monitor.classList.remove('is-live');
+    monitor.classList.remove('is-awake');
   }
 
   function frame(t) {
@@ -243,13 +337,13 @@
     last = t;
     step(dt);
     render();
-    updateReadout(t);
+    updateMonitor(t, dt);
     if (peak > 0.02 || gridPeak > 0 || waves.length || ptr.down || sliding(performance.now()) ||
-        dragX * dragX + dragY * dragY > 0.04) {
+        dragX * dragX + dragY * dragY > 0.04 || (traceW && traceQuiet < TRACE.samples)) {
       requestAnimationFrame(frame);
     } else {
       running = false;
-      readout.classList.remove('is-on');
+      restMonitor();
     }
   }
 
