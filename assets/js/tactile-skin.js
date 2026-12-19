@@ -363,10 +363,15 @@
   }
 
   window.addEventListener('pointermove', function (e) {
+    if (!e.buttons) ptr.down = false;                  /* a release the page never saw */
+    /* some mice, touchpads and drivers keep reporting a pointer that is not moving;
+       only real movement counts as gliding, so a resting cursor leaves nothing behind */
+    var dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
+    if (ptr.inside && dx * dx + dy * dy < 1) return;
     var now = performance.now(), gap = now - ptr.t;
     if (ptr.inside && gap >= 4 && gap < 100) {
-      ptr.vx += ((e.clientX - ptr.x) * 1000 / gap - ptr.vx) * 0.4;
-      ptr.vy += ((e.clientY - ptr.y) * 1000 / gap - ptr.vy) * 0.4;
+      ptr.vx += (dx * 1000 / gap - ptr.vx) * 0.4;
+      ptr.vy += (dy * 1000 / gap - ptr.vy) * 0.4;
     }
     ptr.x = e.clientX; ptr.y = e.clientY; ptr.inside = true; ptr.t = now;
     wake();
@@ -381,6 +386,14 @@
   function leave() { ptr.inside = false; ptr.down = false; }
   root.addEventListener('mouseleave', leave);
   window.addEventListener('blur', leave);
+  /* nothing touches a hidden page: come back to a clean skin, not a frozen trail */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) return;
+    leave();
+    P.fill(0); V.fill(0); waves.length = 0;
+    ptr.vx = ptr.vy = dragX = dragY = 0;
+    render();
+  });
 
   var resizeTimer = 0;
   window.addEventListener('resize', function () {
