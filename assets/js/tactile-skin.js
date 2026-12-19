@@ -24,6 +24,7 @@
   var WAVE = { speed: 330, life: 1.25, width: 12, amp: 0.55 };
   var REVEAL = { radius: 120, press: 170, fade: 0.5 }; /* the grid shows up near the cursor */
   var DRAG = { sigma: 42, gain: 0.012, max: 6 };       /* markers pulled along by the cursor */
+  var GRID_LEVELS = 32;                                /* shades of the revealed grid */
 
   /* turbo-like colormap; the darkest end is skipped so light touches stay visible */
   var STOPS = [
@@ -82,14 +83,17 @@
     dark = root.getAttribute('data-theme') === 'dark';
     LUT = []; HALO = []; GRID = [];
     for (var i = 0; i < 64; i++) {
+      /* light pressure fades out to nothing, and halos fade in, rather than either
+         switching at a threshold, so a resting trail dissolves instead of blinking out */
       var t = i / 63, rgb = colorAt(0.18 + 0.82 * t);
-      LUT.push('rgba(' + rgb + ',' + ((dark ? 0.32 : 0.24) + 0.5 * t).toFixed(3) + ')');
-      HALO.push('rgba(' + rgb + ',' + ((dark ? 0.07 : 0.05) + 0.08 * t).toFixed(3) + ')');
+      var dot = Math.min(1, i / 6), halo = Math.max(0, Math.min(1, (i - 10) / 8));
+      LUT.push('rgba(' + rgb + ',' + (((dark ? 0.32 : 0.24) + 0.5 * t) * dot).toFixed(3) + ')');
+      HALO.push('rgba(' + rgb + ',' + (((dark ? 0.07 : 0.05) + 0.08 * t) * halo).toFixed(3) + ')');
     }
     /* revealed taxels take the low (blue) end of the colormap */
-    for (var g = 0; g < 16; g++) {
+    for (var g = 0; g < GRID_LEVELS; g++) {
       GRID.push((dark ? 'rgba(120,150,255,' : 'rgba(70,98,215,') +
-        ((dark ? 0.5 : 0.4) * (g + 1) / 16).toFixed(3) + ')');
+        ((dark ? 0.5 : 0.4) * (g + 0.5) / GRID_LEVELS).toFixed(3) + ')');
     }
   }
 
@@ -111,7 +115,7 @@
     V = new Float32Array(cols * rows);
     buckets = []; gridBuckets = [];
     for (var k = 0; k < 64; k++) buckets.push([]);
-    for (k = 0; k < 16; k++) gridBuckets.push([]);
+    for (k = 0; k < GRID_LEVELS; k++) gridBuckets.push([]);
     buildColors();
     fitSidebar();
     sizeTrace();
@@ -260,15 +264,15 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var b, k, n = cols * rows;
     for (b = 0; b < 64; b++) buckets[b].length = 0;
-    for (b = 0; b < 16; b++) gridBuckets[b].length = 0;
+    for (b = 0; b < GRID_LEVELS; b++) gridBuckets[b].length = 0;
     for (k = 0; k < n; k++) {
-      if (V[k] > 0) gridBuckets[Math.min(15, (V[k] * 16) | 0)].push(k);
+      if (V[k] > 0) gridBuckets[Math.min(GRID_LEVELS - 1, (V[k] * GRID_LEVELS) | 0)].push(k);
       if (P[k] > 0.02) buckets[Math.min(63, (P[k] * 63) | 0)].push(k);
     }
-    for (b = 0; b < 16; b++) drawBucket(gridBuckets[b], GRID[b], 1 + 0.6 * b / 15);
+    for (b = 0; b < GRID_LEVELS; b++) drawBucket(gridBuckets[b], GRID[b], 1 + 0.6 * b / (GRID_LEVELS - 1));
     ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
-    for (b = 16; b < 64; b++) drawBucket(buckets[b], HALO[b], (1.2 + 4.6 * b / 63) * 2.3);
-    for (b = 0; b < 64; b++) drawBucket(buckets[b], LUT[b], 1.2 + 4.6 * b / 63);
+    for (b = 11; b < 64; b++) drawBucket(buckets[b], HALO[b], (1.2 + 4.6 * b / 63) * 2.3);
+    for (b = 1; b < 64; b++) drawBucket(buckets[b], LUT[b], 1.2 + 4.6 * b / 63);
     ctx.globalCompositeOperation = 'source-over';
   }
 
