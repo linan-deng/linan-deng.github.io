@@ -1,6 +1,8 @@
 /*
- * Tactile skin: a faint grid of "taxels" behind the page that lights up like a
- * tactile-sensor pressure map where the visitor moves the mouse, taps or clicks.
+ * Tactile skin: an invisible grid of "taxels" behind the page. Where the visitor
+ * moves the mouse, the grid shows up around the cursor and lights up like a
+ * tactile-sensor pressure map, while the markers next to the cursor are pulled
+ * along like a gel skin; clicks and taps send a pressure wave.
  * Decorative only (aria-hidden); skipped when the visitor prefers reduced motion.
  */
 (function () {
@@ -15,11 +17,13 @@
   if (!ctx) return;
 
   var TAU = Math.PI * 2;
-  var MAX_PIXELS = 6e6;                 /* cap on the canvas backing store */
-  var DECAY_S = 0.55;                   /* pressure fades with this time constant */
-  var SLIDE = { amp: 0.42, sigma: 24 }; /* cursor gliding over the skin */
-  var HOLD = { amp: 0.95, sigma: 30 };  /* mouse button / finger held down */
+  var MAX_PIXELS = 6e6;                                /* cap on the canvas backing store */
+  var DECAY_S = 0.55;                                  /* pressure fades with this time constant */
+  var SLIDE = { amp: 0.62, sigma: 28 };                /* cursor gliding over the skin */
+  var HOLD = { amp: 0.95, sigma: 30 };                 /* mouse button / finger held down */
   var WAVE = { speed: 330, life: 1.25, width: 12, amp: 0.55 };
+  var REVEAL = { radius: 120, press: 170, fade: 0.5 }; /* the grid shows up near the cursor */
+  var DRAG = { sigma: 42, gain: 0.012, max: 6 };       /* markers pulled along by the cursor */
 
   /* turbo-like colormap; the darkest end is skipped so light touches stay visible */
   var STOPS = [
@@ -27,10 +31,11 @@
     [0.6, 162, 252, 60], [0.8, 251, 128, 34], [1.0, 122, 4, 3]
   ];
 
-  var W = 0, H = 0, dpr = 1, S = 22, ox = 0, oy = 0, cols = 0, rows = 0;
-  var P = null, Q = null, base = null, buckets = [], LUT = [], HALO = [];
-  var waves = [], running = false, last = 0, peak = 0, lastReadout = 0;
-  var ptr = { x: 0, y: 0, inside: false, down: false, t: -1e9 };
+  var W = 0, H = 0, dpr = 1, S = 22, ox = 0, oy = 0, cols = 0, rows = 0, dark = false;
+  var P = null, Q = null, V = null, buckets = [], gridBuckets = [], LUT = [], HALO = [], GRID = [];
+  var waves = [], running = false, last = 0, peak = 0, gridPeak = 0, lastReadout = 0;
+  var ptr = { x: 0, y: 0, inside: false, down: false, t: -1e9, vx: 0, vy: 0 };
+  var dragX = 0, dragY = 0;
 
   canvas.className = 'tactile-skin';
   canvas.setAttribute('aria-hidden', 'true');
@@ -40,8 +45,6 @@
   readout.className = 'tactile-readout';
   readout.setAttribute('aria-hidden', 'true');
   document.body.appendChild(readout);
-
-  function isDark() { return root.getAttribute('data-theme') === 'dark'; }
 
   function colorAt(t) {
     for (var i = 1; i < STOPS.length; i++) {
@@ -56,31 +59,18 @@
   }
 
   function buildColors() {
-    var dark = isDark();
-    LUT = []; HALO = [];
+    dark = root.getAttribute('data-theme') === 'dark';
+    LUT = []; HALO = []; GRID = [];
     for (var i = 0; i < 64; i++) {
       var t = i / 63, rgb = colorAt(0.18 + 0.82 * t);
       LUT.push('rgba(' + rgb + ',' + ((dark ? 0.32 : 0.24) + 0.5 * t).toFixed(3) + ')');
       HALO.push('rgba(' + rgb + ',' + ((dark ? 0.07 : 0.05) + 0.08 * t).toFixed(3) + ')');
     }
-  }
-
-  function buildBase() {
-    base = document.createElement('canvas');
-    base.width = canvas.width;
-    base.height = canvas.height;
-    var b = base.getContext('2d');
-    b.setTransform(dpr, 0, 0, dpr, 0, 0);
-    b.fillStyle = isDark() ? 'rgba(200,212,225,0.12)' : 'rgba(110,120,130,0.17)';
-    b.beginPath();
-    for (var j = 0; j < rows; j++) {
-      for (var i = 0; i < cols; i++) {
-        var x = ox + i * S, y = oy + j * S;
-        b.moveTo(x + 1.1, y);
-        b.arc(x, y, 1.1, 0, TAU);
-      }
+    /* revealed taxels take the low (blue) end of the colormap */
+    for (var g = 0; g < 16; g++) {
+      GRID.push((dark ? 'rgba(120,150,255,' : 'rgba(70,98,215,') +
+        ((dark ? 0.5 : 0.4) * (g + 1) / 16).toFixed(3) + ')');
     }
-    b.fill();
   }
 
   function layout() {
@@ -98,9 +88,10 @@
     oy = (H - (rows - 1) * S) / 2;
     P = new Float32Array(cols * rows);
     Q = new Float32Array(cols * rows);
-    buckets = [];
+    V = new Float32Array(cols * rows);
+    buckets = []; gridBuckets = [];
     for (var k = 0; k < 64; k++) buckets.push([]);
-    buildBase();
+    for (k = 0; k < 16; k++) gridBuckets.push([]);
     buildColors();
     render();
   }
@@ -119,6 +110,19 @@
         var dx = ox + i * S - cx, dy = oy + j * S - cy, k = j * cols + i;
         var v = amp * Math.exp(-(dx * dx + dy * dy) * inv);
         if (v > P[k]) P[k] += (v - P[k]) * 0.6;
+      }
+    }
+  }
+
+  /* make the grid visible around (cx, cy), strongest at the centre */
+  function reveal(cx, cy, radius, rate) {
+    var b = box(cx, cy, radius), r2 = radius * radius;
+    for (var j = b[2]; j <= b[3]; j++) {
+      for (var i = b[0]; i <= b[1]; i++) {
+        var dx = ox + i * S - cx, dy = oy + j * S - cy, q = (dx * dx + dy * dy) / r2;
+        if (q >= 1) continue;
+        var v = (1 - q) * (1 - q), k = j * cols + i;
+        if (v > V[k]) V[k] += (v - V[k]) * rate;
       }
     }
   }
@@ -142,14 +146,27 @@
   function sliding(now) { return ptr.inside && now - ptr.t < 140; }
 
   function step(dt) {
+    var slide = sliding(performance.now());
     if (ptr.down) addPressure(ptr.x, ptr.y, HOLD.amp, HOLD.sigma);
-    else if (sliding(performance.now())) addPressure(ptr.x, ptr.y, SLIDE.amp, SLIDE.sigma);
+    else if (slide) addPressure(ptr.x, ptr.y, SLIDE.amp, SLIDE.sigma);
+    if (slide) reveal(ptr.x, ptr.y, REVEAL.radius, Math.min(1, 14 * dt));
     for (var w = waves.length - 1; w >= 0; w--) {
       if (!propagate(waves[w], dt)) waves.splice(w, 1);
     }
-    /* light diffusion to neighbouring taxels, then decay */
-    var decay = Math.exp(-dt / DECAY_S), spread = Math.min(0.3, 12 * dt);
+
+    /* the cursor's velocity relaxes, so dragged markers spring back */
+    var relax = Math.exp(-dt / 0.1);
+    ptr.vx *= relax;
+    ptr.vy *= relax;
+    dragX = ptr.vx * DRAG.gain;
+    dragY = ptr.vy * DRAG.gain;
+    var len = Math.sqrt(dragX * dragX + dragY * dragY);
+    if (len > DRAG.max) { dragX *= DRAG.max / len; dragY *= DRAG.max / len; }
+
+    /* pressure spreads a little to neighbouring taxels and decays; the grid fades out */
+    var decay = Math.exp(-dt / DECAY_S), spread = Math.min(0.3, 12 * dt), fade = Math.exp(-dt / REVEAL.fade);
     peak = 0;
+    gridPeak = 0;
     for (var j = 0; j < rows; j++) {
       for (var i = 0; i < cols; i++) {
         var k = j * cols + i, c = P[k];
@@ -159,6 +176,10 @@
         if (v < 0.003) v = 0;
         Q[k] = v;
         if (v > peak) peak = v;
+        var g = V[k] * fade;
+        if (g < 0.03) g = 0;
+        V[k] = g;
+        if (g > gridPeak) gridPeak = g;
       }
     }
     var swap = P; P = Q; Q = swap;
@@ -166,10 +187,20 @@
 
   function drawBucket(list, style, r) {
     if (!list.length) return;
+    var pull = dragX * dragX + dragY * dragY > 0.04;
+    var inv = 1 / (2 * DRAG.sigma * DRAG.sigma), reach = 9 * DRAG.sigma * DRAG.sigma;
     ctx.fillStyle = style;
     ctx.beginPath();
     for (var m = 0; m < list.length; m++) {
       var k = list[m], x = ox + (k % cols) * S, y = oy + ((k / cols) | 0) * S;
+      if (pull) {
+        var dx = x - ptr.x, dy = y - ptr.y, d2 = dx * dx + dy * dy;
+        if (d2 < reach) {
+          var g = Math.exp(-d2 * inv);
+          x += dragX * g;
+          y += dragY * g;
+        }
+      }
       ctx.moveTo(x + r, y);
       ctx.arc(x, y, r, 0, TAU);
     }
@@ -179,14 +210,16 @@
   function render() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(base, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var b, k, n = cols * rows;
     for (b = 0; b < 64; b++) buckets[b].length = 0;
+    for (b = 0; b < 16; b++) gridBuckets[b].length = 0;
     for (k = 0; k < n; k++) {
+      if (V[k] > 0) gridBuckets[Math.min(15, (V[k] * 16) | 0)].push(k);
       if (P[k] > 0.02) buckets[Math.min(63, (P[k] * 63) | 0)].push(k);
     }
-    ctx.globalCompositeOperation = isDark() ? 'lighter' : 'source-over';
+    for (b = 0; b < 16; b++) drawBucket(gridBuckets[b], GRID[b], 1 + 0.6 * b / 15);
+    ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
     for (b = 16; b < 64; b++) drawBucket(buckets[b], HALO[b], (1.2 + 4.6 * b / 63) * 2.3);
     for (b = 0; b < 64; b++) drawBucket(buckets[b], LUT[b], 1.2 + 4.6 * b / 63);
     ctx.globalCompositeOperation = 'source-over';
@@ -211,7 +244,8 @@
     step(dt);
     render();
     updateReadout(t);
-    if (peak > 0.004 || waves.length || ptr.down || sliding(performance.now())) {
+    if (peak > 0.02 || gridPeak > 0 || waves.length || ptr.down || sliding(performance.now()) ||
+        dragX * dragX + dragY * dragY > 0.04) {
       requestAnimationFrame(frame);
     } else {
       running = false;
@@ -228,12 +262,18 @@
 
   function press(x, y) {
     addPressure(x, y, 1, 34);
+    reveal(x, y, REVEAL.press, 1);
     waves.push({ x: x, y: y, t: 0 });
     wake();
   }
 
   window.addEventListener('pointermove', function (e) {
-    ptr.x = e.clientX; ptr.y = e.clientY; ptr.inside = true; ptr.t = performance.now();
+    var now = performance.now(), gap = now - ptr.t;
+    if (ptr.inside && gap >= 4 && gap < 100) {
+      ptr.vx += ((e.clientX - ptr.x) * 1000 / gap - ptr.vx) * 0.4;
+      ptr.vy += ((e.clientY - ptr.y) * 1000 / gap - ptr.vy) * 0.4;
+    }
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.inside = true; ptr.t = now;
     wake();
   }, { passive: true });
   window.addEventListener('pointerdown', function (e) {
@@ -256,7 +296,7 @@
   layout();
 
   if (window.MutationObserver) {
-    new MutationObserver(function () { buildBase(); buildColors(); render(); })
+    new MutationObserver(function () { buildColors(); render(); })
       .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
