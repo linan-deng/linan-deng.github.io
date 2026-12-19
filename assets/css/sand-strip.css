@@ -53,25 +53,61 @@
   font: 11px/1.4 Monaco, Consolas, "Lucida Console", monospace;
 }
 
-.sandbar__hud i {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: #1ae4b6;
-  vertical-align: 1px;
-}
-
-.sandbar__hud b {
-  margin-left: 6px;
-  font-weight: normal;
-  color: var(--text, #494e52);
-}
-
-.sandbar__hud button {
+/* the colours of sand to paint with */
+.sandbar__palette {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: -5px;
   pointer-events: auto;
-  margin-left: 6px;
+}
+
+.sandbar__swatch {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+
+.sandbar__swatch::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  border-radius: 50%;
+  background: var(--c, #d9c3a0);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease;
+}
+
+.sandbar__swatch:hover::before {
+  transform: scale(1.2);
+}
+
+.sandbar__swatch[aria-pressed="true"]::before {
+  transform: scale(1.25);
+  outline: 1px solid var(--text, #494e52);
+  outline-offset: 2px;
+}
+
+.sandbar__swatch:focus {
+  outline: none;
+}
+
+.sandbar__swatch:focus-visible {
+  outline: 1px dotted var(--text, #494e52);
+  outline-offset: -2px;
+}
+
+.sandbar__reset {
+  pointer-events: auto;
+  margin-left: 10px;
   padding: 1px 8px;
   cursor: pointer;
   font: inherit;
@@ -81,7 +117,7 @@
   border-radius: 4px;
 }
 
-.sandbar__hud button:hover {
+.sandbar__reset:hover {
   color: var(--text, #494e52);
 }
 
