@@ -1,6 +1,7 @@
 /* ==========================================================================
    Day / night theme
-   Light mode keeps the original theme untouched; everything below only
+   Both themes get a warm, sand-tinted page with a faint grain; apart from
+   that, light mode keeps the original theme, and the dark palette below only
    applies when <html data-theme="dark"> is set by the toggle.
    ========================================================================== */
 
@@ -53,14 +54,53 @@ html.theme-animate .greedy-nav {
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
+/* ---------- sand tone (both themes) ----------
+   A warm page colour with a faint, static grain of sand instead of flat white
+   or black. The grain is a small SVG noise tile that the browser draws once. */
+html {
+  --page: #f9f6ef;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.33 0 0 0 0 0.2 0 0 0 0.9 -0.5'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-color: var(--page);
+  background-image: var(--grain);
+}
+
+.masthead {
+  background-color: var(--page);
+  background-image: var(--grain);
+}
+
+/* let the masthead's grain show through the navigation bar */
+.greedy-nav {
+  background: transparent;
+}
+
+.greedy-nav .hidden-links {
+  background: var(--page);
+}
+
+.greedy-nav .hidden-links:after {
+  border-color: var(--page) transparent;
+}
+
+@media (max-width: 57.8124em) {
+  .author__urls {
+    background: var(--page);
+  }
+
+  .author__urls:after {
+    border-color: var(--page) transparent;
+  }
+}
+
 /* ---------- dark palette ---------- */
 html[data-theme="dark"] {
-  --bg: #15171c;
-  --surface: #1d2027;
+  --bg: #1a1815;
+  --surface: #23201c;
   --text: #c5ccd3;
   --text-strong: #e8ecf0;
   --muted: #8a939c;
-  --border: #2e333b;
+  --border: #36312b;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.92 0 0 0 0 0.85 0 0 0 0 0.72 0 0 0 0.28 -0.16'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
   --link: #7fb0ff;
   --link-hover: #a9c9ff;
   color-scheme: dark;
@@ -105,10 +145,6 @@ html[data-theme="dark"] .masthead {
   border-bottom-color: var(--border);
 }
 
-html[data-theme="dark"] .greedy-nav {
-  background: var(--bg);
-}
-
 html[data-theme="dark"] .greedy-nav a,
 html[data-theme="dark"] .greedy-nav a:visited {
   color: var(--muted);
@@ -136,7 +172,7 @@ html[data-theme="dark"] .greedy-nav .hidden-links li {
 }
 
 html[data-theme="dark"] .greedy-nav .hidden-links a:hover {
-  background: #2a2f38;
+  background: #2e2a24;
 }
 
 html[data-theme="dark"] .theme-toggle {
