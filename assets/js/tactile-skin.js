@@ -357,7 +357,11 @@
     wake();
   }
 
+  /* the sand strip at the bottom of the page has its own physics: the skin keeps out of it */
+  function inSand(e) { return e.target && e.target.closest && e.target.closest('.sandbar'); }
+
   window.addEventListener('pointermove', function (e) {
+    if (inSand(e)) { leave(); return; }
     if (!e.buttons) ptr.down = false;                  /* a release the page never saw */
     /* some mice, touchpads and drivers keep reporting a pointer that is not moving;
        only real movement counts as gliding, so a resting cursor leaves nothing behind */
@@ -372,6 +376,7 @@
     wake();
   }, { passive: true });
   window.addEventListener('pointerdown', function (e) {
+    if (inSand(e)) return;
     ptr.x = e.clientX; ptr.y = e.clientY; ptr.inside = true; ptr.down = true; ptr.t = performance.now();
     press(e.clientX, e.clientY);
   }, { passive: true });
