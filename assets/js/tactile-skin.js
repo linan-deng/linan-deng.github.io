@@ -41,12 +41,10 @@
   canvas.setAttribute('aria-hidden', 'true');
   document.body.insertBefore(canvas, document.body.firstChild);
 
-  /* live trace of the peak pressure, docked in the sidebar between the bio and the
-     profile links; where the sidebar is not a column, or would no longer fit the
-     window with it, it pops up in the bottom-right corner while the skin is touched */
+  /* live trace of the peak pressure, right under the bio in the profile */
   var TRACE = { h: 24, samples: 150 };
   var trace = new Float32Array(TRACE.samples), traceHead = 0, traceAcc = 0, traceQuiet = TRACE.samples;
-  var traceScale = 1, traceW = 0, traceInk = null, monitorAwake = false;
+  var traceScale = 1, traceW = 0, traceInk = null;
   var monitor = document.createElement('div');
   monitor.className = 'tactile-monitor';
   monitor.setAttribute('aria-hidden', 'true');
@@ -64,8 +62,9 @@
   monitorHead.appendChild(monitorValue);
   monitor.appendChild(monitorHead);
   monitor.appendChild(traceCanvas);
-  var monitorSpot = document.querySelector('.author__urls-wrapper');
-  if (monitorSpot) monitorSpot.parentNode.insertBefore(monitor, monitorSpot);
+  var bio = document.querySelector('.author__bio');
+  var bar = bio && bio.closest ? bio.closest('.sidebar') : null;
+  if (bio) bio.parentNode.insertBefore(monitor, bio.nextSibling);
 
   function colorAt(t) {
     for (var i = 1; i < STOPS.length; i++) {
@@ -114,28 +113,21 @@
     for (var k = 0; k < 64; k++) buckets.push([]);
     for (k = 0; k < 16; k++) gridBuckets.push([]);
     buildColors();
-    placeMonitor();
+    fitSidebar();
     sizeTrace();
     render();
   }
 
-  function placeMonitor() {
-    if (!monitorSpot) return;
-    var floating = !(window.matchMedia && window.matchMedia('(min-width: 57.8125em)').matches);
-    monitor.classList.remove('is-floating');
-    monitorSpot.parentNode.insertBefore(monitor, monitorSpot);
-    var bar = monitor.closest ? monitor.closest('.sidebar') : null;
-    if (!floating && bar) {
-      /* the monitor must not push the profile links below the window once the
-         sticky sidebar has stopped */
-      var b = bar.getBoundingClientRect(), stuck = parseFloat(getComputedStyle(bar).top) || 0;
-      floating = Math.max(b.top, stuck) + b.height > window.innerHeight - 8;
-    }
-    if (floating) {
-      /* the sidebar is transformed, which would pin a fixed child to it, not to the window */
-      monitor.classList.add('is-floating');
-      document.body.appendChild(monitor);
-    }
+  /* the sticky sidebar has no scrollbar of its own: where it is taller than the window,
+     it stops with its bottom, not its top, in view, so the profile links under the
+     trace can still be reached */
+  function fitSidebar() {
+    if (!bar) return;
+    bar.style.top = '';
+    var s = getComputedStyle(bar);
+    if (s.position.indexOf('sticky') < 0) return;
+    var room = window.innerHeight - 8 - bar.offsetHeight;
+    if (room < (parseFloat(s.top) || 0)) bar.style.top = room + 'px';
   }
 
   function sizeTrace() {
@@ -313,10 +305,6 @@
       traceQuiet = peak < 0.01 ? traceQuiet + 1 : 0;
     }
     drawTrace();
-    if (!monitorAwake && peak > 0.05) {
-      monitorAwake = true;
-      monitor.classList.add('is-awake');
-    }
     if (t - lastReadout >= 120) {
       lastReadout = t;
       monitorValue.textContent = (peak < 0.01 ? 0 : peak).toFixed(2);
@@ -326,10 +314,8 @@
   }
 
   function restMonitor() {
-    monitorAwake = false;
     monitorValue.textContent = '0.00';
     monitor.classList.remove('is-live');
-    monitor.classList.remove('is-awake');
   }
 
   function frame(t) {
@@ -402,6 +388,9 @@
   });
 
   layout();
+  /* the photo and web fonts can still change the sidebar's height after this runs */
+  if (bar && window.ResizeObserver) new ResizeObserver(fitSidebar).observe(bar);
+  else window.addEventListener('load', fitSidebar);
 
   if (window.MutationObserver) {
     new MutationObserver(function () { buildColors(); render(); })

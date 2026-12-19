@@ -14,12 +14,11 @@
   pointer-events: none;
 }
 
-/* live pressure trace: docked between the bio and the profile links in the sidebar,
-   or (class is-floating) a pop-up in the bottom-right corner while the skin is touched.
-   The negative top margin trims the bio's 20px bottom margin to 14px. */
+/* live pressure trace, right under the bio in the profile */
 .tactile-monitor {
   box-sizing: border-box;
-  margin: -6px 0 14px;
+  max-width: 260px;
+  margin: 6px 0 0;
   padding: 5px 7px 4px;
   border: 1px solid #e1e4e8;
   border-radius: 6px;
@@ -29,22 +28,12 @@
   transition: border-color 0.3s, opacity 0.3s, transform 0.3s;
 }
 
-.tactile-monitor.is-floating {
-  position: fixed;
-  right: 14px;
-  bottom: 14px;
-  z-index: 30;
-  width: 220px;
-  margin: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  opacity: 0;
-  transform: translateY(6px);
-  pointer-events: none;
-}
-
-.tactile-monitor.is-floating.is-awake {
-  opacity: 1;
-  transform: none;
+/* in the sidebar column the bio has a 20px bottom margin; trim it to 14px above the
+   trace and keep 14px below, before the profile links */
+@media (min-width: 57.8125em) {
+  .tactile-monitor {
+    margin: -6px 0 14px;
+  }
 }
 
 .tactile-monitor__head {
