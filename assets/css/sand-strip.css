@@ -46,7 +46,7 @@ html[data-theme="dark"] .sandbar.is-ready {
   font: 11px/1.4 Monaco, Consolas, "Lucida Console", monospace;
 }
 
-/* the colour bar: click it or drag along it; the knob holds the colour to pour, or to lift */
+/* the colour bar: click it or drag along it; the knob holds the colour to pour */
 .sandbar__hue {
   position: relative;
   flex: none;

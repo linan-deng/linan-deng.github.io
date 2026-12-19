@@ -2,13 +2,13 @@
    Sand strip at the bottom of the homepage: a small sand painting
    "Thanks for the visit" in wet sand rises from the floor of the box, and
    visitors paint around it with three tools: pour sand in any colour of the
-   bar above the box, push the sand about with a finger, or lift away the
-   sand of one colour. Clear lets all the sand run out through the floor, for
-   an empty box to paint in; reset brushes the painting away and brings the
-   words back; undo takes back the last stroke, clear or reset; save
-   downloads the painting as a picture. A painting stays in the visitor's own
-   browser (localStorage) and is there again on the next visit. Runs only
-   while the strip is on screen and something moves.
+   bar above the box, push the sand about with a finger, or press on a colour
+   in the sand to lift it away. Clear lets all the sand run out through the
+   floor, for an empty box to paint in; reset brushes the painting away and
+   brings the words back; undo takes back the last stroke, clear or reset;
+   save downloads the painting as a picture. A painting stays in the
+   visitor's own browser (localStorage) and is there again on the next visit.
+   Runs only while the strip is on screen and something moves.
    ========================================================================== */
 (function () {
   'use strict';
@@ -25,13 +25,12 @@
   var HINTS = fingers ? {
     pour: 'hold a finger on the strip to pour sand \u00b7 drag to paint \u00b7 slide along the bar above to change the colour',
     push: 'hold a finger on the sand, then drag to push it aside',
-    lift: 'hold a finger on the sand to lift away the bar\u2019s colour'
+    lift: 'hold a finger on a colour in the sand to lift it away \u00b7 drag to lift more of it'
   } : {
     pour: 'press and hold to pour sand \u00b7 drag to paint \u00b7 right-drag or \u2190 \u2192 change the colour \u00b7 ctrl+z undoes',
     push: 'drag through the sand to push it aside \u00b7 hold still to press a hollow \u00b7 ctrl+z undoes',
-    lift: 'hold on the sand to lift away the bar\u2019s colour \u00b7 right-drag or \u2190 \u2192 pick the colour \u00b7 ctrl+z undoes'
+    lift: 'hold on a colour in the sand to lift it away \u00b7 drag to lift more of it \u00b7 ctrl+z undoes'
   };
-  var PICK = fingers ? 'slide along the bar above to pick the colour to lift' : 'right-drag on the sand to pick the colour to lift';
   if (/Mac|iPhone|iPad/.test(navigator.platform || '')) {   /* a Mac undoes with cmd+z */
     Object.keys(HINTS).forEach(function (m) { HINTS[m] = HINTS[m].replace('ctrl+z', '\u2318z'); });
     if (undoEl) undoEl.title = undoEl.title.replace('ctrl+z', '\u2318z');
@@ -47,7 +46,7 @@
   var SLIDE_P = 0.25;    /* chance a grain rolls one cell further: sets the angle of repose */
   var POUR = 6;          /* grains poured per frame by a hand that stays still */
   var LIFT = 4;          /* grains lifted per frame, at most, where the hand is */
-  var NEAR = 4;          /* for lifting, colours this many steps either side on the bar count as the colour of the bar */
+  var NEAR = 4;          /* for lifting, colours this many steps either side on the bar count as the same colour */
   var HOLD_MS = 180;     /* on touch, a finger must be held this long before the tool starts */
   var UNDO = 40;         /* how many steps undo can take back */
   var KEY = 'sandbar-painting';     /* where a painting is kept in the visitor's browser */
@@ -86,6 +85,7 @@
   var mode = 'pour';     /* the tool: pour, push or lift */
   var finger = [];       /* the cells a pushing finger takes up: no sand falls into them */
   var motes = [];        /* lifted grains on their way into the ring */
+  var lifting = -1;      /* the colour a stroke of the lift takes, as a step of the bar: the colour first pressed on; -1 till then */
   var misses = 0;        /* frames in a row the lift found nothing to take */
 
   /* ---------- colours ---------- */
@@ -381,15 +381,30 @@
     finger = [];
   }
 
-  /* lift: grains in the colour of the bar within reach are taken a few at a time, the nearest first, and fly
-     into the ring; sand of other colours and the words stay, and what lay on top falls into the gaps */
+  /* lift: takes the colour of the sand it is pressed on. Grains of that colour within reach are taken a few
+     at a time, the nearest first, and fly into the ring; sand of other colours and the words stay, and what
+     lay on top falls into the gaps. Dragged, it goes on taking that same colour along the way */
   function lift() {
     var dx = tool.x - tool.lx, dy = tool.y - tool.ly, len = Math.sqrt(dx * dx + dy * dy);
-    var n = Math.max(1, Math.ceil(len / 2)), want = knobStep(), got = 0;
-    for (var i = 1; i <= n; i++) got += suck(tool.lx + dx * i / n, tool.ly + dy * i / n, want);
+    var n = Math.max(1, Math.ceil(len / 2)), got = 0;
+    for (var i = 1; i <= n; i++) {
+      var cx = tool.lx + dx * i / n, cy = tool.ly + dy * i / n;
+      if (lifting < 0) lifting = colourAt(cx, cy);         /* pressed on no sand: the first colour the hand reaches */
+      if (lifting >= 0) got += suck(cx, cy, lifting);
+    }
     tool.lx = tool.x; tool.ly = tool.y;
     if (got) { strokeGrains += got; dirty = true; misses = 0; }
-    else if (++misses > 30) say('no sand of this colour here: ' + PICK);
+    else if (lifting < 0 && ++misses > 30) say('nothing to lift here: press on sand you have poured');
+  }
+  function colourAt(cx, cy) {                /* the colour of the poured sand under the hand, as a step of the bar: the
+                                                grain right there, or else the nearest in reach; -1 for none */
+    var x = Math.floor(cx), y = Math.floor(cy), p = y * W + x, best = -1, near = Infinity;
+    if (x >= 0 && x < W && y >= 0 && y < H && grid[p] && !held[p] && col[p] >= FIRST) return (col[p] - FIRST) >> 3;
+    disk(cx, cy, R_LIFT, function (q, ex, ey) {
+      var d = ex * ex + ey * ey;
+      if (d < near && grid[q] && !held[q] && col[q] >= FIRST) { near = d; best = (col[q] - FIRST) >> 3; }
+    });
+    return best;
   }
   function suck(cx, cy, want) {
     var near = [], k;
@@ -431,6 +446,7 @@
     stroke = remember();
     strokeGrains = 0;
     misses = 0;
+    lifting = mode === 'lift' ? colourAt(tool.x, tool.y) : -1;   /* each stroke of the lift takes the colour it is pressed on */
   }
   function release() {
     if (!tool.down) return;
@@ -660,9 +676,10 @@
   function ring() {                          /* the cursor: a ring, and inside it what the tool does */
     if (!tool.ring) return;
     var s = scale * CELL, x = tool.x * s, y = tool.y * s + oy * scale, on = tool.working, colour = css(table[tone() + 4]);
+    var line = dark ? 'rgba(236, 226, 204, 0.7)' : 'rgba(96, 74, 44, 0.5)';
     ctx.lineWidth = Math.max(1, s * 0.4);
     ctx.setLineDash(on ? [] : [s * 1.2, s * 1.2]);
-    ctx.strokeStyle = dark ? 'rgba(236, 226, 204, 0.7)' : 'rgba(96, 74, 44, 0.5)';
+    ctx.strokeStyle = line;
     ctx.beginPath();
     ctx.arc(x, y, reach() * s, 0, 6.2832);
     ctx.stroke();
@@ -672,15 +689,17 @@
       ctx.beginPath();
       ctx.arc(x, y, R * s * (on || scrub ? 0.7 : 0.45), 0, 6.2832);
       ctx.fill();
-    } else if (mode === 'lift') {            /* a ring in the colour it lifts, drawn in while it lifts; edged in the page's
-                                                colour, as it is mostly seen over sand of that same colour */
-      var lw = Math.max(1.5, s * 0.8);
+    } else if (mode === 'lift') {            /* a ring in the colour it lifts: over the sand, the colour a press there would
+                                                take; while it lifts, the colour it takes, and drawn in. Plain where there is
+                                                nothing to lift. Edged in the page's colour, as it is mostly seen over sand
+                                                of that same colour */
+      var lw = Math.max(1.5, s * 0.8), step = on ? lifting : colourAt(tool.x, tool.y);
       ctx.beginPath();
       ctx.arc(x, y, R_LIFT * s * (on ? 0.4 : 0.55), 0, 6.2832);
       ctx.strokeStyle = dark ? '#1a1815' : '#fff';
       ctx.lineWidth = lw + Math.max(2, s * 0.6);
       ctx.stroke();
-      ctx.strokeStyle = colour;
+      ctx.strokeStyle = step < 0 ? line : css(table[FIRST + step * SHADES + 4]);
       ctx.lineWidth = lw;
       ctx.stroke();
     } else if (on) {                         /* push: the finger pressed into the sand */
