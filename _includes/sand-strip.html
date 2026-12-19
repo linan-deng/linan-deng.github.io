@@ -1,8 +1,10 @@
-<section class="sandbar" id="sandbar" aria-label="Sand painting: pick a colour on the bar, then press and hold on the strip to pour sand">
+<section class="sandbar" id="sandbar" aria-label="Sand painting: pick a colour on the bar and a tool beside it, then press and hold on the strip">
   <div class="sandbar__bar">
-    <span class="sandbar__colours">
-      <span class="sandbar__hue" id="sandbar-hue" role="slider" tabindex="0" aria-label="Sand colour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="sandbar__knob"></span></span>
-      <button type="button" class="sandbar__rainbow" id="sandbar-rainbow" aria-pressed="false" title="Rainbow: the colour moves along the bar as you pour"></button>
+    <span class="sandbar__hue" id="sandbar-hue" role="slider" tabindex="0" aria-label="Sand colour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="sandbar__knob"></span></span>
+    <span class="sandbar__modes" role="group" aria-label="Tool">
+      <button type="button" class="sandbar__btn sandbar__mode" data-mode="pour" aria-pressed="true" title="Pour sand in the colour of the bar">pour</button>
+      <button type="button" class="sandbar__btn sandbar__mode" data-mode="push" aria-pressed="false" title="Push the sand about with a finger: none is added or taken away">push</button>
+      <button type="button" class="sandbar__btn sandbar__mode" data-mode="lift" aria-pressed="false" title="Lift away the sand in the colour of the bar, a few grains at a time">lift</button>
     </span>
     <span class="sandbar__tools">
       <button type="button" class="sandbar__btn" id="sandbar-undo" title="Take back the last stroke, clear or reset (ctrl+z)" disabled>undo</button>

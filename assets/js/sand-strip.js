@@ -1,13 +1,14 @@
 /* ==========================================================================
    Sand strip at the bottom of the homepage: a small sand painting
    "Thanks for the visit" in wet sand rises from the floor of the box, and
-   visitors pour sand around it in any colour of the bar above the box.
-   Clear lets all the sand run out through the floor, for an empty box to
-   paint in; reset brushes the painting away and brings the words back;
-   undo takes back the last stroke, clear or reset; save downloads the
-   painting as a picture. A painting stays in the visitor's own browser
-   (localStorage) and is there again on the next visit. Runs only while the
-   strip is on screen and something moves.
+   visitors paint around it with three tools: pour sand in any colour of the
+   bar above the box, push the sand about with a finger, or lift away the
+   sand of one colour. Clear lets all the sand run out through the floor, for
+   an empty box to paint in; reset brushes the painting away and brings the
+   words back; undo takes back the last stroke, clear or reset; save
+   downloads the painting as a picture. A painting stays in the visitor's own
+   browser (localStorage) and is there again on the next visit. Runs only
+   while the strip is on screen and something moves.
    ========================================================================== */
 (function () {
   'use strict';
@@ -18,23 +19,36 @@
   var ctx = cv.getContext('2d');
   var off = document.createElement('canvas'), octx = off.getContext('2d');
   var hintEl = document.getElementById('sandbar-hint'), hueEl = document.getElementById('sandbar-hue');
-  var bowEl = document.getElementById('sandbar-rainbow'), undoEl = document.getElementById('sandbar-undo');
-  if (hintEl && window.matchMedia && window.matchMedia('(hover: none)').matches) {
-    hintEl.textContent = 'hold a finger on the strip to pour sand · drag to paint · slide along the bar above to change the colour';
-  } else if (/Mac|iPhone|iPad/.test(navigator.platform || '')) {   /* a Mac undoes with cmd+z */
-    if (hintEl) hintEl.textContent = hintEl.textContent.replace('ctrl+z', '\u2318z');
+  var undoEl = document.getElementById('sandbar-undo'), modeEls = bar.querySelectorAll('.sandbar__mode');
+  var fingers = !!(window.matchMedia && window.matchMedia('(hover: none)').matches);   /* a phone or a tablet: no mouse */
+  /* what each tool does, said under the strip */
+  var HINTS = fingers ? {
+    pour: 'hold a finger on the strip to pour sand \u00b7 drag to paint \u00b7 slide along the bar above to change the colour',
+    push: 'hold a finger on the sand, then drag to push it aside',
+    lift: 'hold a finger on the sand to lift away the bar\u2019s colour'
+  } : {
+    pour: 'press and hold to pour sand \u00b7 drag to paint \u00b7 right-drag or \u2190 \u2192 change the colour \u00b7 ctrl+z undoes',
+    push: 'drag through the sand to push it aside \u00b7 hold still to press a hollow \u00b7 ctrl+z undoes',
+    lift: 'hold on the sand to lift away the bar\u2019s colour \u00b7 right-drag or \u2190 \u2192 pick the colour \u00b7 ctrl+z undoes'
+  };
+  var PICK = fingers ? 'slide along the bar above to pick the colour to lift' : 'right-drag on the sand to pick the colour to lift';
+  if (/Mac|iPhone|iPad/.test(navigator.platform || '')) {   /* a Mac undoes with cmd+z */
+    Object.keys(HINTS).forEach(function (m) { HINTS[m] = HINTS[m].replace('ctrl+z', '\u2318z'); });
     if (undoEl) undoEl.title = undoEl.title.replace('ctrl+z', '\u2318z');
   }
-  var hintText = hintEl ? hintEl.textContent : '';
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* no letters that hang below the line (g, j, p, q, y): the words stand on the floor whole */
   var TEXT = 'Thanks for the visit', TEXT_SHORT = 'Thanks!';
   var CELL = 3;          /* CSS px per grain */
   var R = 3.5;           /* radius of the pouring ring, in grains */
+  var R_PUSH = 4;        /* radius of the finger that pushes the sand, in grains */
+  var R_LIFT = 4.5;      /* reach of the lift, in grains */
   var SLIDE_P = 0.25;    /* chance a grain rolls one cell further: sets the angle of repose */
   var POUR = 6;          /* grains poured per frame by a hand that stays still */
-  var HOLD_MS = 180;     /* on touch, a finger must be held this long before it pours */
+  var LIFT = 4;          /* grains lifted per frame, at most, where the hand is */
+  var NEAR = 4;          /* for lifting, colours this many steps either side on the bar count as the colour of the bar */
+  var HOLD_MS = 180;     /* on touch, a finger must be held this long before the tool starts */
   var UNDO = 40;         /* how many steps undo can take back */
   var KEY = 'sandbar-painting';     /* where a painting is kept in the visitor's browser */
   var ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';   /* two letters per colour when kept */
@@ -52,24 +66,27 @@
   };
   var NAMES = ['terracotta', 'ochre', 'sage', 'teal', 'slate blue', 'plum', 'rose', 'sand', 'stone', 'charcoal'];
   var STEPS = 128;       /* the bar is cut into this many colours */
-  var HUES = 6 / 9;      /* the part of the bar the rainbow runs over: terracotta to rose, not the neutrals */
-  var BOW_STEP = HUES / 720;   /* how far the rainbow moves along the bar per grain: once round in 720 grains */
   var NUDGE = 1 / 36;    /* how far an arrow key moves along the bar */
   var SHADES = 8;        /* every colour comes in 8 shades, darker to lighter, for the look of grains */
   var DRY = 0, WET = 1, FIRST = 2 * SHADES, COLOURS = FIRST + STEPS * SHADES;
   var PAINT = -1;        /* id of poured grains; grains of the scene carry the index of their place */
 
   var W = 0, H = 0, N = 0, scale = 1, oy = 0;
-  var grid, col, gid, held, vel, stamp, reserved, img, buf;
+  var grid, col, gid, held, vel, stamp, reserved, blocked, img, buf;
   var homes = [], homeCol = [], flying = new Uint8Array(0), letterCount = 0;
-  var table = new Uint32Array(COLOURS), dark = false, flights = [], clock = 0, tint = 0, bowOn = false, barDrag = -1;
+  var table = new Uint32Array(COLOURS), dark = false, flights = [], clock = 0, tint = 0, barDrag = -1;
   var count = 0, frameNo = 0, flip = 0, last = 0;
   var running = false, visible = false, introduced = false, hovering = false, welcome = false;
-  var sceneOn = true, wipe = -1, draining = 0, fullShown = false, fullTimer = 0;
+  var sceneOn = true, wipe = -1, draining = 0, noting = '', noteTimer = 0;
   var undos = [], kept = null, dirty = false, stroke = null, strokeGrains = 0;
   var dunes = [Math.random() * 6.28, Math.random() * 6.28];   /* the shape of the bed: kept with a painting, so it lies the same next time */
-  var tool = { id: -1, x: -99, y: -99, sx: 0, sy: 0, lx: 0, ly: 0, type: '', ring: false, down: false, pouring: false, since: 0 };
+  /* the hand on the sand; working: the tool has started (at once for a mouse, after a moment's hold for a finger) */
+  var tool = { id: -1, x: -99, y: -99, sx: 0, sy: 0, lx: 0, ly: 0, type: '', ring: false, down: false, working: false, since: 0 };
   var scrub = null;      /* the right button held on the sand: { id, x where it went down, t of the bar there, moved } */
+  var mode = 'pour';     /* the tool: pour, push or lift */
+  var finger = [];       /* the cells a pushing finger takes up: no sand falls into them */
+  var motes = [];        /* lifted grains on their way into the ring */
+  var misses = 0;        /* frames in a row the lift found nothing to take */
 
   /* ---------- colours ---------- */
   function css(v) { return 'rgb(' + (v & 255) + ',' + (v >> 8 & 255) + ',' + (v >> 16 & 255) + ')'; }
@@ -93,10 +110,10 @@
     }
     for (k = 0; k < stops.length; k++) list.push(rgb(stops[k]));
     if (hueEl) hueEl.style.setProperty('--bar', 'linear-gradient(to right, ' + list.join(', ') + ')');
-    if (bowEl) bowEl.style.setProperty('--c', 'conic-gradient(' + list.slice(0, 7).concat(list[0]).join(', ') + ')');
     knob();
   }
-  function tone() { return FIRST + Math.round(tint * (STEPS - 1)) * SHADES; }   /* the colour the next grain is poured in */
+  function knobStep() { return Math.round(tint * (STEPS - 1)); }       /* where the knob is, in steps of the bar */
+  function tone() { return FIRST + knobStep() * SHADES; }              /* the colour the next grain is poured in */
   function shade(base) { return base + (Math.random() * SHADES | 0); }
   function knob() {                          /* show on the bar where the colour is */
     if (!hueEl) return;
@@ -106,9 +123,8 @@
     hueEl.setAttribute('aria-valuenow', String(Math.round(tint * 100)));
     hueEl.setAttribute('aria-valuetext', i === 9 && dark ? 'chalk' : NAMES[i]);
   }
-  function setTint(t, chosen) {              /* a colour picked on the bar (or by key or right-click) ends the rainbow */
+  function setTint(t) {                      /* a colour picked on the bar, with an arrow key or with the right button */
     tint = Math.max(0, Math.min(1, t));
-    if (chosen && bowOn) rainbow(false);
     knob();
     if (!running) render();
   }
@@ -116,21 +132,24 @@
     var i = Math.floor(tint * 9 + 1e-6) + 1;
     return i > 9 ? 0 : i / 9;
   }
-  function rainbow(on) {
-    bowOn = on;
-    if (bowEl) bowEl.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (on && tint > HUES) tint = 0;         /* the rainbow keeps to the colours, not the neutrals */
-    knob();
-    if (!running) render();
-  }
 
   /* ---------- cells ---------- */
   function put(p, c, id) { grid[p] = 1; col[p] = c; gid[p] = id; held[p] = 0; vel[p] = 0; count++; }
   function take(p) { grid[p] = 0; gid[p] = PAINT; held[p] = 0; vel[p] = 0; count--; }
-  function free(p) { return grid[p] === 0 && reserved[p] === 0; }
+  function free(p) { return grid[p] === 0 && reserved[p] === 0 && blocked[p] === 0; }
   function move(p, q) {
     grid[q] = 1; col[q] = col[p]; gid[q] = gid[p]; stamp[q] = frameNo;
     grid[p] = 0; gid[p] = PAINT; vel[p] = 0;
+  }
+  function disk(cx, cy, r, f) {              /* each cell of the box within r of (cx, cy) */
+    var x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(W - 1, Math.floor(cx + r));
+    var y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(H - 1, Math.floor(cy + r));
+    for (var y = y0; y <= y1; y++) {
+      for (var x = x0; x <= x1; x++) {
+        var ex = x + 0.5 - cx, ey = y + 0.5 - cy;
+        if (ex * ex + ey * ey <= r * r) f(y * W + x, ex, ey);
+      }
+    }
   }
 
   /* ---------- the box, and the scene: the words in wet sand, on a low bed of dry sand ---------- */
@@ -149,7 +168,8 @@
     buf = new Uint32Array(img.data.buffer);
     grid = new Uint8Array(N); col = new Uint16Array(N); gid = new Int32Array(N); gid.fill(PAINT);
     held = new Uint8Array(N); vel = new Uint8Array(N); stamp = new Uint32Array(N); reserved = new Uint8Array(N);
-    flights = []; wipe = -1; draining = 0;
+    blocked = new Uint8Array(N);
+    flights = []; finger = []; motes = []; wipe = -1; draining = 0;
     scene();
   }
   function scene() {                         /* where each grain of the words and of the bed belongs */
@@ -266,8 +286,8 @@
     return moved;
   }
 
-  /* ---------- painting ---------- */
-  /* there is no limit on the sand: only the box holds it. The stream stays inside the frame (a hand
+  /* ---------- the tools ---------- */
+  /* pour: there is no limit on the sand, only the box holds it. The stream stays inside the frame (a hand
      beyond it pours at the nearest edge), and a heap can rise as far as the top line, no further */
   function pour() {
     if (draining) return;
@@ -281,33 +301,148 @@
       while (p >= W && !free(p)) p -= W;     /* poured onto a heap, the sand lands on top of it */
       if (!free(p)) continue;
       put(p, shade(tone()), PAINT); vel[p] = 1; placed++;
-      if (bowOn) { tint += BOW_STEP; if (tint > HUES) tint -= HUES; }
     }
     tool.lx = tool.x; tool.ly = tool.y;
-    if (placed) { strokeGrains += placed; dirty = true; if (bowOn) knob(); }
-    else full(true);
+    if (placed) { strokeGrains += placed; dirty = true; }
+    else say('full to the top here: pour somewhere else, or clear the box');
   }
-  function full(on) {                        /* say so while the sand under the hand is up to the top line, and a moment after */
-    clearTimeout(fullTimer);
-    if (on) fullTimer = setTimeout(function () { full(false); }, 1500);
-    if (on === fullShown) return;
-    fullShown = on;
-    hint(on ? 'full to the top here: pour somewhere else, or clear the box' : '');
+
+  /* push: a finger drawn through the sand moves every grain in its way out past its rim, ahead of it and to
+     the sides; held still, it presses a hollow. No sand is added or taken, and the words stay put.
+     A grain goes out of the finger along its own row, and the grains in its way move along that row by one;
+     where the row is too long to move, deep in a heap, the sand above heaves up by one instead. Moving only
+     along rows and up columns, the sand keeps the order of its colours: stripes bend, and do not turn to
+     speckles */
+  var SHOVE = 12;                            /* how many grains in a line a push can move along */
+  var chain = [];
+  function push() {
+    var dx = tool.x - tool.lx, dy = tool.y - tool.ly, len = Math.sqrt(dx * dx + dy * dy);
+    var n = Math.max(1, Math.ceil(len)), ux = len ? dx / len : 0, uy = len ? dy / len : 0, moved = 0;
+    unblock();
+    for (var i = 1; i <= n; i++) moved += plough(tool.lx + dx * i / n, tool.ly + dy * i / n, ux, uy);   /* a grain at a time along the way */
+    block(tool.x, tool.y);
+    tool.lx = tool.x; tool.ly = tool.y;
+    if (moved) { strokeGrains += moved; dirty = true; }
+  }
+  function plough(cx, cy, ux, uy) {
+    var moved = 0;
+    disk(cx, cy, R_PUSH, function (p, ex, ey) {
+      if (!grid[p] || held[p]) return;
+      var d = Math.sqrt(ex * ex + ey * ey) || 1, x = p % W, y = p / W | 0, n;
+      var vx = ex / d + ux * 1.5, vy = ey / d + uy * 1.5;     /* the way the finger goes, and away from its middle */
+      var side = vx > 0 || (vx === 0 && ex >= 0) ? 1 : -1;
+      if (vy < 0 && Math.abs(vx) < -vy * 0.4) n = upward(x, y, cx, cy) || aside(x, y, side, cx, cy) || aside(x, y, -side, cx, cy);
+      else n = aside(x, y, side, cx, cy) || aside(x, y, -side, cx, cy) || upward(x, y, cx, cy);
+      if (!n) return;                        /* nowhere to go: it stays under the finger */
+      for (var j = n - 1; j > 0; j--) move(chain[j - 1], chain[j]);   /* the grains in the way move along one place, */
+      move(p, chain[0]);                     /* and the grain takes the first of them */
+      moved++;
+    });
+    return moved;
+  }
+  function under(x, y, cx, cy) {             /* is the cell under the finger? */
+    var ex = x + 0.5 - cx, ey = y + 0.5 - cy;
+    return ex * ex + ey * ey <= R_PUSH * R_PUSH;
+  }
+  function aside(x, y, side, cx, cy) {       /* out of the finger along the grain's row: the row moves along, or the sand there heaves up */
+    do x += side; while (x >= 0 && x < W && under(x, y, cx, cy));
+    if (x < 0 || x >= W) return 0;
+    return shove(x, y, side, cx, cy) || heave(x, y, cx, cy);
+  }
+  function upward(x, y, cx, cy) {            /* out of the top of the finger, up the grain's own column */
+    do y--; while (y >= 0 && under(x, y, cx, cy));
+    return y < 0 ? 0 : heave(x, y, cx, cy);
+  }
+  /* the cells up a column from (x, y), or along a row, up to the first free one: the grains in them will each
+     move along by one. 0 when the way is shut: by the frame, the top line, the bed, the words, or too many
+     grains in a line */
+  function heave(x, y, cx, cy) {
+    for (var n = 0; y >= 0; y--) {
+      if (!under(x, y, cx, cy) && (n = link(y * W + x, n)) <= 0) return -n;
+    }
+    return 0;
+  }
+  function shove(x, y, side, cx, cy) {
+    for (var n = 0; x >= 0 && x < W; x += side) {
+      if (!under(x, y, cx, cy) && (n = link(y * W + x, n)) <= 0) return -n;
+    }
+    return 0;
+  }
+  function link(c, n) {                      /* the next cell of a line: -length when the line ends free there, 0 when it is shut */
+    chain[n++] = c;
+    if (free(c)) return -n;
+    return !grid[c] || held[c] || n > SHOVE ? 0 : n;
+  }
+  function block(cx, cy) {                   /* the finger takes up room: sand rests on it and cannot fall into its hollow */
+    disk(cx, cy, R_PUSH, function (p) { blocked[p] = 1; finger.push(p); });
+  }
+  function unblock() {
+    for (var i = 0; i < finger.length; i++) blocked[finger[i]] = 0;
+    finger = [];
+  }
+
+  /* lift: grains in the colour of the bar within reach are taken a few at a time, the nearest first, and fly
+     into the ring; sand of other colours and the words stay, and what lay on top falls into the gaps */
+  function lift() {
+    var dx = tool.x - tool.lx, dy = tool.y - tool.ly, len = Math.sqrt(dx * dx + dy * dy);
+    var n = Math.max(1, Math.ceil(len / 2)), want = knobStep(), got = 0;
+    for (var i = 1; i <= n; i++) got += suck(tool.lx + dx * i / n, tool.ly + dy * i / n, want);
+    tool.lx = tool.x; tool.ly = tool.y;
+    if (got) { strokeGrains += got; dirty = true; misses = 0; }
+    else if (++misses > 30) say('no sand of this colour here: ' + PICK);
+  }
+  function suck(cx, cy, want) {
+    var near = [], k;
+    disk(cx, cy, R_LIFT, function (p, ex, ey) {
+      if (grid[p] && !held[p] && col[p] >= FIRST && Math.abs(((col[p] - FIRST) >> 3) - want) <= NEAR) near.push([ex * ex + ey * ey, p]);
+    });
+    near.sort(function (a, b) { return a[0] - b[0]; });
+    for (k = 0; k < near.length && k < LIFT; k++) {
+      var p = near[k][1];
+      motes.push({ x: p % W + 0.5, y: (p / W | 0) + 0.5, c: table[col[p]], t: 0, dur: 0.15 + Math.random() * 0.15 });
+      take(p);
+    }
+    return k;
+  }
+  function drift(dt) {                       /* the lifted grains on their way */
+    if (!motes.length) return false;
+    var keep = [];
+    for (var i = 0; i < motes.length; i++) {
+      var m = motes[i];
+      m.t += dt / m.dur;
+      if (m.t < 1) keep.push(m);
+    }
+    motes = keep;
+    return true;
+  }
+
+  function setMode(m) {
+    if (m === mode || !HINTS[m]) return;
+    release();
+    mode = m;
+    for (var i = 0; i < modeEls.length; i++) modeEls[i].setAttribute('aria-pressed', modeEls[i].getAttribute('data-mode') === m ? 'true' : 'false');
+    welcome = false;                         /* the welcome-back note gives way to what the tool does */
+    if (!noting) hint('');
+    if (!running) render();
   }
   function begin() {                         /* a stroke starts: keep the box as it was, for undo */
-    tool.pouring = true;
+    tool.working = true;
     tool.lx = tool.x; tool.ly = tool.y;
     stroke = remember();
     strokeGrains = 0;
+    misses = 0;
   }
   function release() {
     if (!tool.down) return;
-    if (stroke && !strokeGrains && undos[undos.length - 1] === stroke) { undos.pop(); undoable(); }   /* a stroke that poured nothing is no step */
+    if (stroke && !strokeGrains && undos[undos.length - 1] === stroke) { undos.pop(); undoable(); }   /* a stroke that changed nothing is no step */
     stroke = null;
-    tool.down = false; tool.pouring = false;
+    tool.down = false; tool.working = false;
+    unblock();
     kick();
     if (!running) render();
   }
+
+  /* ---------- clear and reset ---------- */
   function clearAll() {                      /* the floor opens and all the sand runs out */
     var p;
     if (draining || (!count && !flights.length)) return;     /* nothing left to let out */
@@ -316,7 +451,7 @@
     sceneOn = false;
     flights = []; wipe = -1;
     reserved.fill(0); flying.fill(0); held.fill(0);
-    full(false);
+    say('');
     if (reduce) for (p = 0; p < N; p++) { if (grid[p]) take(p); }
     else draining = 1;
     kick();
@@ -339,7 +474,7 @@
     dirty = true;
     sceneOn = true;
     draining = 0;
-    full(false);
+    say('');
     if (reduce) {
       for (p = 0; p < N; p++) if (grid[p] && !held[p]) take(p);
       rise(missing(), true);
@@ -358,8 +493,17 @@
     }
     if (edge - 6 >= W) { wipe = -1; rise(missing(), false); }
   }
+
+  /* ---------- the words under the strip ---------- */
   function hint(text) {
-    if (hintEl) hintEl.textContent = text || hintText;
+    if (hintEl) hintEl.textContent = text || HINTS[mode];
+  }
+  function say(text) {                       /* a passing note, while it holds and a moment after */
+    clearTimeout(noteTimer);
+    if (text) noteTimer = setTimeout(function () { say(''); }, 1500);
+    if (text === noting) return;
+    noting = text;
+    hint(text);
   }
 
   /* ---------- the painting as a picture: for undo, for a new width, for the next visit ----------
@@ -389,14 +533,14 @@
     if (!undos.length) return;
     restore(undos.pop());
     kept = null; dirty = true;
-    if (tool.pouring) { stroke = remember(); strokeGrains = 0; }   /* a stroke still going on becomes a step of its own */
+    if (tool.working) { stroke = remember(); strokeGrains = 0; }   /* a stroke still going on becomes a step of its own */
     undoable();
   }
   function undoable() { if (undoEl) undoEl.disabled = !undos.length; }
   function restore(s) {                      /* lay a picture into the box, fitted to the box's size now */
     var p, id, x, y, v, y0 = s.h - H;
-    flights = []; wipe = -1; draining = 0;
-    grid.fill(0); col.fill(0); gid.fill(PAINT); held.fill(0); vel.fill(0); reserved.fill(0); flying.fill(0);
+    flights = []; finger = []; motes = []; wipe = -1; draining = 0;
+    grid.fill(0); col.fill(0); gid.fill(PAINT); held.fill(0); vel.fill(0); reserved.fill(0); flying.fill(0); blocked.fill(0);
     count = 0;
     sceneOn = s.scene;
     if (sceneOn) {
@@ -414,7 +558,7 @@
         if (free(p)) put(p, v - 1, PAINT);
       }
     }
-    full(false);
+    say('');
     kick();
     if (!running) render();
   }
@@ -475,7 +619,7 @@
     g.font = '14px Monaco, Consolas, "Lucida Console", monospace';
     g.textAlign = 'right';
     g.textBaseline = 'middle';
-    g.fillText(location.host ? 'sand painting · ' + location.host : 'sand painting', c.width - 14, H * S + band / 2 + 1);
+    g.fillText(location.host ? 'sand painting \u00b7 ' + location.host : 'sand painting', c.width - 14, H * S + band / 2 + 1);
     var give = function (url) {
       var a = document.createElement('a');
       a.href = url;
@@ -501,6 +645,10 @@
       var f = flights[i], fx = Math.floor(f.x), fy = Math.floor(f.y);
       if (fx >= 0 && fx < W && fy >= 0 && fy < H) buf[fy * W + fx] = table[homeCol[f.id]];
     }
+    for (i = 0; i < motes.length; i++) {      /* lifted grains, speeding up on their way into the ring */
+      var m = motes[i], e = m.t * m.t, mx = Math.floor(m.x + (tool.x - m.x) * e), my = Math.floor(m.y + (tool.y - m.y) * e);
+      if (mx >= 0 && mx < W && my >= 0 && my < H) buf[my * W + mx] = m.c;
+    }
     octx.putImageData(img, 0, 0);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
@@ -508,33 +656,56 @@
     ctx.drawImage(off, 0, oy * scale, W * CELL * scale, H * CELL * scale);
     ring();
   }
-  function ring() {                          /* the cursor: a ring holding the colour about to be poured */
+  function reach() { return mode === 'push' ? R_PUSH : mode === 'lift' ? R_LIFT : R; }
+  function ring() {                          /* the cursor: a ring, and inside it what the tool does */
     if (!tool.ring) return;
-    var s = scale * CELL, x = tool.x * s, y = tool.y * s + oy * scale;
+    var s = scale * CELL, x = tool.x * s, y = tool.y * s + oy * scale, on = tool.working, colour = css(table[tone() + 4]);
     ctx.lineWidth = Math.max(1, s * 0.4);
-    ctx.setLineDash(tool.pouring ? [] : [s * 1.2, s * 1.2]);
+    ctx.setLineDash(on ? [] : [s * 1.2, s * 1.2]);
     ctx.strokeStyle = dark ? 'rgba(236, 226, 204, 0.7)' : 'rgba(96, 74, 44, 0.5)';
     ctx.beginPath();
-    ctx.arc(x, y, R * s, 0, 6.2832);
+    ctx.arc(x, y, reach() * s, 0, 6.2832);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = css(table[tone() + 4]);
-    ctx.beginPath();
-    ctx.arc(x, y, R * s * (tool.pouring || scrub ? 0.7 : 0.45), 0, 6.2832);   /* larger while it pours, or while the colour is being chosen */
-    ctx.fill();
+    if (scrub || mode === 'pour') {          /* the colour about to be poured: larger while it pours, or while it is being chosen */
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      ctx.arc(x, y, R * s * (on || scrub ? 0.7 : 0.45), 0, 6.2832);
+      ctx.fill();
+    } else if (mode === 'lift') {            /* a ring in the colour it lifts, drawn in while it lifts; edged in the page's
+                                                colour, as it is mostly seen over sand of that same colour */
+      var lw = Math.max(1.5, s * 0.8);
+      ctx.beginPath();
+      ctx.arc(x, y, R_LIFT * s * (on ? 0.4 : 0.55), 0, 6.2832);
+      ctx.strokeStyle = dark ? '#1a1815' : '#fff';
+      ctx.lineWidth = lw + Math.max(2, s * 0.6);
+      ctx.stroke();
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    } else if (on) {                         /* push: the finger pressed into the sand */
+      ctx.fillStyle = dark ? 'rgba(236, 226, 204, 0.14)' : 'rgba(96, 74, 44, 0.12)';
+      ctx.beginPath();
+      ctx.arc(x, y, R_PUSH * s, 0, 6.2832);
+      ctx.fill();
+    }
   }
 
   /* ---------- loop: only while the strip is on screen and something moves ---------- */
   function frame(t) {
     var dt = last ? Math.min(0.05, (t - last) / 1000) : 1 / 60;
     last = t;
-    if (tool.down && !tool.pouring && performance.now() - tool.since > HOLD_MS) begin();
-    if (tool.pouring) pour();
+    if (tool.down && !tool.working && performance.now() - tool.since > HOLD_MS) begin();
+    if (tool.working) {
+      if (mode === 'push') push();
+      else if (mode === 'lift') lift();
+      else pour();
+    }
     if (wipe >= 0) brush();
     if (draining) drain();
-    var moved = step(), flew = fly(dt);
+    var moved = step(), flew = fly(dt), drifting = drift(dt);
     render();
-    if (visible && (moved || flew || tool.down || wipe >= 0 || draining)) requestAnimationFrame(frame);
+    if (visible && (moved || flew || drifting || tool.down || wipe >= 0 || draining)) requestAnimationFrame(frame);
     else { running = false; last = 0; if (dirty) persist(); }   /* all still: keep the painting for the next visit */
   }
   function kick() {
@@ -556,13 +727,13 @@
     scrub.moved = true;
     t = scrub.t + dx / (hueEl ? Math.max(40, hueEl.getBoundingClientRect().width - 14) : 186);
     if (t < 0) { scrub.t -= t; t = 0; } else if (t > 1) { scrub.t -= t - 1; t = 1; }   /* past an end, turning back moves the knob at once */
-    setTint(t, true);
+    setTint(t);
   }
   function endScrub(click) {
     if (!scrub) return;
     var still = !scrub.moved;
     scrub = null;
-    if (click && still) setTint(nextStop(), true);
+    if (click && still) setTint(nextStop());
     else if (!running) render();
   }
   cv.addEventListener('pointerdown', function (e) {
@@ -573,7 +744,7 @@
     if (tool.down && e.pointerId !== tool.id) return;      /* one hand at a time: a second finger is ignored */
     tool.type = e.pointerType;
     var c = at(e);
-    if (e.button === 2 && e.pointerType !== 'touch') {     /* the right button: choose a colour, pour nothing */
+    if (e.button === 2 && e.pointerType !== 'touch') {     /* the right button: choose a colour, and nothing else */
       release();
       tool.x = c.x; tool.y = c.y; tool.ring = true;
       scrub = { id: e.pointerId, x: e.clientX, t: tint, moved: false };
@@ -585,10 +756,10 @@
     if (e.button !== 0) return;
     tool.id = e.pointerId;
     tool.x = tool.sx = tool.lx = c.x; tool.y = tool.sy = tool.ly = c.y;
-    tool.down = true; tool.pouring = false;
+    tool.down = true; tool.working = false;
     tool.ring = e.pointerType !== 'touch';
     tool.since = performance.now();
-    if (e.pointerType !== 'touch') {         /* mouse and pen pour at once; a finger has to hold still first */
+    if (e.pointerType !== 'touch') {         /* mouse and pen start at once; a finger has to hold still first */
       try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
       e.preventDefault();
       begin();
@@ -610,16 +781,16 @@
       return;
     }
     if (tool.down && e.pointerType !== 'touch' && !(e.buttons & 1)) release();   /* the button came up where we could not hear it */
-    if (tool.down && !tool.pouring) {        /* a finger that moves first is scrolling the page, not pouring */
+    if (tool.down && !tool.working) {        /* a finger that moves first is scrolling the page, not painting */
       var dx = c.x - tool.sx, dy = c.y - tool.sy;
       if (dx * dx + dy * dy > 4) tool.since = Infinity;
     }
     kick();
     if (!running) render();
   });
-  /* once a finger is pouring, dragging paints instead of scrolling */
+  /* once a finger is at work, dragging paints instead of scrolling */
   cv.addEventListener('touchmove', function (e) {
-    if (tool.pouring && e.cancelable) e.preventDefault();
+    if (tool.working && e.cancelable) e.preventDefault();
   }, { passive: false });
   function up(e) {
     if (scrub && e.pointerId === scrub.id) endScrub(e.type === 'pointerup');
@@ -650,20 +821,20 @@
     }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    setTint(tint + (e.key === 'ArrowRight' ? NUDGE : -NUDGE), true);
+    setTint(tint + (e.key === 'ArrowRight' ? NUDGE : -NUDGE));
   });
   /* the welcome-back note gives way to the instructions at the first touch of the strip */
   bar.addEventListener('pointerdown', function () {
     if (!welcome) return;
     welcome = false;
-    if (!fullShown) hint('');
+    if (!noting) hint('');
   }, true);
 
   /* ---------- the colour bar ---------- */
   if (hueEl) {
     var fromX = function (e) {
       var r = hueEl.getBoundingClientRect();
-      setTint((e.clientX - r.left - 7) / Math.max(1, r.width - 14), true);
+      setTint((e.clientX - r.left - 7) / Math.max(1, r.width - 14));
     };
     hueEl.addEventListener('pointerdown', function (e) {
       if (e.button !== 0) return;
@@ -679,15 +850,18 @@
     hueEl.addEventListener('pointercancel', function (e) { if (e.pointerId === barDrag) barDrag = -1; });
     hueEl.addEventListener('keydown', function (e) {           /* the bar, focused, works like any slider */
       var d = { ArrowLeft: -NUDGE, ArrowDown: -NUDGE, ArrowRight: NUDGE, ArrowUp: NUDGE, PageDown: -1 / 9, PageUp: 1 / 9 }[e.key];
-      if (e.key === 'Home') setTint(0, true);
-      else if (e.key === 'End') setTint(1, true);
-      else if (d) setTint(tint + d, true);
+      if (e.key === 'Home') setTint(0);
+      else if (e.key === 'End') setTint(1);
+      else if (d) setTint(tint + d);
       else return;
       e.preventDefault();
     });
   }
-  if (bowEl) bowEl.addEventListener('click', function () { rainbow(!bowOn); });
 
+  /* ---------- the buttons ---------- */
+  Array.prototype.forEach.call(modeEls, function (el) {
+    el.addEventListener('click', function () { setMode(el.getAttribute('data-mode')); });
+  });
   var clearEl = document.getElementById('sandbar-clear'), resetEl = document.getElementById('sandbar-reset');
   var saveEl = document.getElementById('sandbar-save');
   if (undoEl) undoEl.addEventListener('click', undo);
@@ -728,6 +902,7 @@
   restore(saved || blank());
   undoable();
   if (saved) { welcome = true; hint('welcome back: your sand painting is just as you left it'); }
+  else hint('');
   /* the sand moves whenever any of the strip is on screen; the words rise once a third of it is */
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
