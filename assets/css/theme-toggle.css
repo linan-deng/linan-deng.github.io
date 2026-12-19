@@ -67,8 +67,9 @@ html[data-theme="dark"] {
   background-color: var(--bg);
 }
 
+/* no body background: the page colour comes from <html>, so the
+   tactile-skin canvas (z-index -1) stays visible behind the content */
 html[data-theme="dark"] body {
-  background-color: var(--bg);
   color: var(--text);
 }
 

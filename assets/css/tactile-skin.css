@@ -1,0 +1,69 @@
+/* ==========================================================================
+   Tactile skin background (drawn by assets/js/tactile-skin.js)
+   The canvas sits behind all page content (z-index -1), so it never covers
+   text, images or the visitor map.
+   ========================================================================== */
+
+.tactile-skin {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.tactile-readout {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 30;
+  padding: 4px 10px 4px 22px;
+  border: 1px solid #e1e4e8;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  color: #57606a;
+  font: 11px/1.5 Monaco, Consolas, "Lucida Console", monospace;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+}
+
+.tactile-readout::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4662d7, #1ae4b6, #fb8022);
+}
+
+.tactile-readout.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+html[data-theme="dark"] .tactile-readout {
+  border-color: #2e333b;
+  background: rgba(29, 32, 39, 0.9);
+  color: #c5ccd3;
+}
+
+@media (max-width: 600px) {
+  .tactile-readout {
+    display: none;
+  }
+}
+
+@media print {
+  .tactile-skin,
+  .tactile-readout {
+    display: none !important;
+  }
+}
