@@ -1,23 +1,27 @@
-<section class="sandbar" id="sandbar" aria-label="Sand painting: pick a colour on the bar, a tool and a view beside it, then press and hold on the strip">
+<section class="sandbar" id="sandbar" aria-label="Sand painting: pick a colour on the bar, a tool and a game beside it, then press and hold on the strip">
   <div class="sandbar__bar">
-    <span class="sandbar__hue" id="sandbar-hue" role="slider" tabindex="0" aria-label="Sand colour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="sandbar__knob"></span></span>
+    <span class="sandbar__hue" id="sandbar-hue" role="slider" tabindex="0" aria-label="Sand colour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-tip="click or drag along the bar to change the colour"><span class="sandbar__knob"></span></span>
     <span class="sandbar__group" role="group" aria-label="Tool">
-      <button type="button" class="sandbar__btn sandbar__seg" data-mode="pour" aria-pressed="true" title="Pour sand in the colour of the bar">pour</button>
-      <button type="button" class="sandbar__btn sandbar__seg" data-mode="push" aria-pressed="false" title="Push the sand about with a finger: none is added or taken away">push</button>
-      <button type="button" class="sandbar__btn sandbar__seg" data-mode="lift" aria-pressed="false" title="Press on a colour in the sand to lift it away, a few grains at a time">lift</button>
+      <button type="button" class="sandbar__btn sandbar__seg" data-mode="pour" aria-pressed="true" data-tip="pour sand in the colour of the bar">pour</button>
+      <button type="button" class="sandbar__btn sandbar__seg" data-mode="push" aria-pressed="false" data-tip="push the sand about with a finger · none is added or taken away">push</button>
+      <button type="button" class="sandbar__btn sandbar__seg" data-mode="lift" aria-pressed="false" data-tip="press on a colour in the sand to lift it away, a few grains at a time">lift</button>
     </span>
-    <span class="sandbar__group" role="group" aria-label="View">
-      <button type="button" class="sandbar__btn sandbar__seg" data-view="side" aria-pressed="true" title="The box seen from the side: the sand falls and heaps up on the floor">side</button>
-      <button type="button" class="sandbar__btn sandbar__seg" data-view="flat" aria-pressed="false" title="The box laid flat and seen from above, like a table: the sand stays where it is poured">flat</button>
+    <span class="sandbar__views">
+      <span class="sandbar__label" id="sandbar-game"><span class="sandbar__wide">switch </span>game</span>
+      <span class="sandbar__group" role="group" aria-labelledby="sandbar-game">
+        <button type="button" class="sandbar__btn sandbar__seg" data-view="side" aria-pressed="true" data-tip="falling sand · the box stands on its side: the sand falls and piles up on the floor">side</button>
+        <button type="button" class="sandbar__btn sandbar__seg" data-view="flat" aria-pressed="false" data-tip="sand table · the box lies flat, seen from above: the sand stays where it is poured">flat</button>
+      </span>
     </span>
     <span class="sandbar__tools">
-      <button type="button" class="sandbar__btn" id="sandbar-undo" title="Take back the last stroke, clear or reset (ctrl+z)" disabled>undo</button>
-      <button type="button" class="sandbar__btn" id="sandbar-clear" title="Let all the sand run out and paint on an empty strip">clear</button>
-      <button type="button" class="sandbar__btn" id="sandbar-reset" title="Brush the painting away and bring the words back">reset</button>
-      <button type="button" class="sandbar__btn" id="sandbar-save" title="Download the painting as a picture (PNG)">save</button>
+      <button type="button" class="sandbar__btn" id="sandbar-undo" data-tip="take back the last step · ctrl+z" disabled>undo</button>
+      <button type="button" class="sandbar__btn" id="sandbar-clear" data-tip="let all the sand run out, to paint on an empty box">clear</button>
+      <button type="button" class="sandbar__btn" id="sandbar-reset" data-tip="brush the painting away and bring the words back">reset</button>
+      <button type="button" class="sandbar__btn" id="sandbar-save" data-tip="download the painting as a picture (PNG)">save</button>
     </span>
   </div>
   <div class="sandbar__box"><canvas id="sandbar-canvas"></canvas></div>
+  <span class="sandbar__tip" id="sandbar-tip" aria-hidden="true"></span>
 </section>
 <p class="sandbar__hint" id="sandbar-hint">press and hold to pour sand · drag to paint · right-drag or ← → change the colour · ctrl+z undoes</p>
 <script src="assets/js/sand-strip.js"></script>

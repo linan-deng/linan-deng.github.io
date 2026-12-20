@@ -36,7 +36,7 @@
   };
   if (/Mac|iPhone|iPad/.test(navigator.platform || '')) {   /* a Mac undoes with cmd+z */
     Object.keys(HINTS).forEach(function (m) { HINTS[m] = HINTS[m].replace('ctrl+z', '\u2318z'); });
-    if (undoEl) undoEl.title = undoEl.title.replace('ctrl+z', '\u2318z');
+    if (undoEl) undoEl.setAttribute('data-tip', (undoEl.getAttribute('data-tip') || '').replace('ctrl+z', '\u2318z'));
   }
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -134,6 +134,7 @@
     hueEl.style.setProperty('--c', rgb(along(tint)));
     hueEl.setAttribute('aria-valuenow', String(Math.round(tint * 100)));
     hueEl.setAttribute('aria-valuetext', i === GAPS && dark ? 'chalk' : NAMES[i]);
+    if (tipFor === hueEl) placeTip();          /* its note follows the knob, with the name of the colour */
   }
   function setTint(t) {                      /* a colour picked on the bar, with an arrow key or with the right button */
     tint = Math.max(0, Math.min(1, t));
@@ -1290,7 +1291,7 @@
     if (scrub && e.pointerId === scrub.id) endScrub(e.type === 'pointerup');
     else if (e.pointerId === tool.id) release();
   }
-  function letGo() { endScrub(false); release(); barDrag = -1; }
+  function letGo() { endScrub(false); release(); barDrag = -1; untip(); }
   cv.addEventListener('pointerup', up);
   cv.addEventListener('pointercancel', up);
   cv.addEventListener('lostpointercapture', up);
@@ -1376,11 +1377,78 @@
   if (resetEl) resetEl.addEventListener('click', function () { if (view === 'flat') freset(); else reset(); });
   if (saveEl) saveEl.addEventListener('click', save);
 
+  /* ---------- the notes on the tools: under the one the pointer is on (soon, and at once on to the next), or the one
+     the keyboard is on; on a phone, after a tap on a tool or a view, for a moment. Screen readers have the same words
+     as each one's description ---------- */
+  var tipEl = document.getElementById('sandbar-tip'), toolsEl = bar.querySelector('.sandbar__bar');
+  var tipFor = null, tipTimer = 0, tapType = '';
+  var TIP_WAIT = 150, TIP_GONE = 80, TIP_TAP = 2500;
+  function tip(el, linger) {                 /* show the note of el; linger: how long it stays (after a tap) */
+    if (!tipEl) return;
+    clearTimeout(tipTimer);
+    tipFor = el;
+    placeTip();
+    tipEl.classList.add('is-on');
+    if (linger) tipTimer = setTimeout(untip, linger);
+  }
+  function placeTip() {                      /* the words of the note, and where it goes: under the knob, or the middle; under
+                                                the tool, or over it when the tools take two rows and it is on the first,
+                                                so that no note covers another tool */
+    var el = tipFor, text = el.getAttribute('data-tip') || '';
+    if (el === hueEl) text = hueEl.getAttribute('aria-valuetext') + ' \u00b7 ' + text;   /* the bar names its colour */
+    tipEl.textContent = text;
+    tipEl.style.left = '0px';                /* its own size, before it is placed */
+    var b = bar.getBoundingClientRect(), r = el.getBoundingClientRect(), rows = toolsEl.getBoundingClientRect();
+    var w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    var at = el === hueEl ? r.left + 7 + tint * (r.width - 14) : r.left + r.width / 2;
+    var x = at - b.left, left = Math.max(0, Math.min(b.width - w, x - w / 2));
+    var up = r.bottom < rows.bottom - 4 - r.height / 2 && r.top - h - 6 > 0;   /* a row below it, and room above */
+    tipEl.style.left = left + 'px';
+    tipEl.style.top = (up ? r.top - b.top - h - 6 : r.bottom - b.top + 6) + 'px';
+    tipEl.style.setProperty('--x', Math.max(8, Math.min(w - 8, x - left)) + 'px');
+    tipEl.classList.toggle('is-up', up);
+  }
+  function untip() {
+    clearTimeout(tipTimer);
+    if (!tipEl || !tipFor) return;
+    tipFor = null;
+    tipEl.classList.remove('is-on');
+  }
+  Array.prototype.forEach.call(bar.querySelectorAll('[data-tip]'), function (el) {
+    var text = el.getAttribute('data-tip');
+    el.setAttribute('aria-description', text);
+    el.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'touch') return;
+      clearTimeout(tipTimer);
+      if (tipFor) tip(el);                   /* from one tool on to the next: no wait */
+      else tipTimer = setTimeout(function () { tip(el); }, TIP_WAIT);
+    });
+    el.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'touch') return;
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(untip, TIP_GONE);
+    });
+    el.addEventListener('pointerdown', function (e) { tapType = e.pointerType; });
+    el.addEventListener('click', function () {
+      if (tapType === 'touch' && (el.hasAttribute('data-mode') || el.hasAttribute('data-view'))) tip(el, TIP_TAP);
+      tapType = '';
+    });
+    el.addEventListener('focus', function () {
+      var keys = true;
+      try { keys = el.matches(':focus-visible'); } catch (err) { /* an older browser: show it */ }
+      if (keys) tip(el);
+    });
+    el.addEventListener('blur', function () { if (tipFor === el) untip(); });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') untip(); });
+  cv.addEventListener('pointerdown', untip);
+
   new MutationObserver(function () { colours(); render(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   var lastW = 0, resizeTimer = 0;
   window.addEventListener('resize', function () {
+    untip();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
       var w = cv.getBoundingClientRect().width;

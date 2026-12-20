@@ -18,6 +18,7 @@
   --sand-ring: rgba(0, 0, 0, 0.45);
   --sand-on: #eef0f3;                  /* the tool in use */
   --sand-on-line: #c6ccd4;
+  position: relative;                  /* the note on a tool is placed in it */
   display: block;
   margin: 32px 0 0;
 }
@@ -96,6 +97,18 @@ html[data-theme="dark"] .sandbar.is-ready {
   box-shadow: 0 0 0 2px var(--sand-gap), 0 0 0 3px var(--sand-ring), 0 0 0 6px rgba(34, 75, 141, 0.3);
 }
 
+/* the two games, side and flat, after a word that says so: kept together on one row */
+.sandbar__views {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.sandbar__label {
+  white-space: nowrap;
+}
+
 /* buttons side by side as one control, one of them on: the tools (pour, push, lift) and the views (side, flat) */
 .sandbar__group {
   display: inline-flex;
@@ -156,6 +169,52 @@ html[data-theme="dark"] .sandbar.is-ready {
   color: inherit;
 }
 
+/* what a tool does, in a note under it: at once for the pointer or the keyboard, a moment after a tap on a phone */
+.sandbar__tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  max-width: 280px;
+  padding: 4px 8px;
+  color: var(--surface, #fff);
+  background: var(--text, #494e52);
+  border-radius: 4px;
+  font: 11px/1.5 Monaco, Consolas, "Lucida Console", monospace;
+  pointer-events: none;                /* the sand under it can still be painted */
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s, visibility 0s linear 0.12s;
+}
+
+.sandbar__tip.is-on {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.12s;
+}
+
+.sandbar__tip::before {                /* a small point up at the tool */
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: var(--x, 50%);
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.sandbar__tip.is-up::before {          /* the note over the tool: the point down at it */
+  top: auto;
+  bottom: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sandbar__tip,
+  .sandbar__tip.is-on { transition: none; }
+}
+
 /* ---------- the drawing area: a hairline above it, and the floor below ---------- */
 .sandbar__box {
   border-top: 1px solid var(--sand-line);
@@ -181,6 +240,7 @@ html[data-theme="dark"] .sandbar.is-ready {
 @media (max-width: 600px) {
   .sandbar canvas { height: 150px; }
   .sandbar__hue + .sandbar__group { margin-left: auto; }   /* the bar wraps: the tools end where the buttons under them end */
+  .sandbar__wide { display: none; }    /* "game" alone, so the games and the buttons still share a row */
 }
 
 .sandbar.is-ready + .sandbar__hint {
