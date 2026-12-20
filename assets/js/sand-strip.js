@@ -17,8 +17,8 @@
   'use strict';
 
   var bar = document.getElementById('sandbar'), cv = document.getElementById('sandbar-canvas');
-  if (!bar || !cv || !cv.getContext) return;
-  bar.classList.add('is-ready');                /* shown only when it can run */
+  if (!bar || !cv || !cv.getContext || !window.PointerEvent) return;
+  bar.classList.add('is-ready');                /* shown only when it can run: drawn on a canvas, painted with pointer events */
   var ctx = cv.getContext('2d');
   var off = document.createElement('canvas'), octx = off.getContext('2d');
   var hintEl = document.getElementById('sandbar-hint'), hueEl = document.getElementById('sandbar-hue');
@@ -88,11 +88,12 @@
   var sceneOn = true, wipe = -1, draining = 0, noting = '', noteTimer = 0;
   var view = 'side';     /* the box seen from the side, or laid flat */
   var stacks = { side: [], flat: [] }, undos = stacks.side;      /* undo steps, one list for each view: undos is the one in view */
-  var kept = null, dirty = false, stroke = null, strokeGrains = 0, seen = false;
+  var kept = null, dirty = false, stroke = null, strokeGrains = 0, strokeKept = null, seen = false;
   var dunes = [Math.random() * 6.28, Math.random() * 6.28];   /* the shape of the bed: kept with a painting, so it lies the same next time */
   /* the hand on the sand; working: the tool has started (at once for a mouse, after a moment's hold for a finger) */
   var tool = { id: -1, x: -99, y: -99, sx: 0, sy: 0, lx: 0, ly: 0, type: '', ring: false, down: false, working: false, since: 0 };
   var scrub = null;      /* the right button held on the sand: { id, x where it went down, t of the bar there, moved } */
+  var scrubEnded = -1e9; /* when it last came up */
   var mode = 'pour';     /* the tool: pour, push or lift */
   var finger = [];       /* the cells a pushing finger takes up: no sand falls into them */
   var motes = [];        /* lifted grains on their way into the ring */
@@ -463,15 +464,22 @@
   function begin() {                         /* a stroke starts: keep the box as it was, for undo */
     tool.working = true;
     tool.lx = tool.x; tool.ly = tool.y;
-    stroke = remember();
+    strokeKept = view === 'flat' ? fkept : kept;   /* the picture a new width is fitted from: back again if the stroke changes nothing */
+    stroke = remember(true);
     strokeGrains = 0;
     misses = 0;
     lifting = mode === 'lift' ? colourUnder(tool.x, tool.y) : -1;   /* each stroke of the lift takes the colour it is pressed on */
   }
   function release() {
     if (!tool.down) return;
-    if (stroke && !strokeGrains && undos[undos.length - 1] === stroke) { undos.pop(); undoable(); }   /* a stroke that changed nothing is no step */
-    stroke = null;
+    if (tool.working && !strokeGrains) {     /* a stroke that changed nothing is no step, and the box is fitted to a new width
+                                                from the same picture as before it */
+      if (stroke && undos[undos.length - 1] === stroke) undos.pop();
+      if (view === 'flat') fkept = strokeKept; else kept = strokeKept;
+    }
+    trim();
+    undoable();
+    stroke = null; strokeKept = null;
     tool.down = false; tool.working = false;
     unblock();
     kick();
@@ -481,7 +489,8 @@
   /* ---------- clear and reset ---------- */
   function clearAll() {                      /* the floor opens and all the sand runs out */
     var p;
-    if (draining || (!count && !flights.length)) return;     /* nothing left to let out */
+    if (draining || (!count && !flights.length && wipe < 0)) return;     /* nothing left to let out, and no reset on its way */
+    release();                               /* a hand still on the sand lets go: what it did is a step of its own */
     remember();
     dirty = true;
     sceneOn = false;
@@ -506,6 +515,7 @@
     if (wipe >= 0) return;                   /* already on its way */
     for (p = 0; p < N; p++) if (grid[p] && !held[p]) { loose = true; break; }
     if (!loose && !draining && sceneOn && !missing().length) return;   /* nothing to put right */
+    release();
     remember();
     dirty = true;
     sceneOn = true;
@@ -721,7 +731,8 @@
     var p, any = false;
     if (fdraining) return;
     for (p = 0; p < N; p++) if (hgt[p]) { any = true; break; }
-    if (!any && !fdrops.length) return;
+    if (!any && !fdrops.length && fwipe < 0) return;
+    release();
     remember();
     dirty = true;
     fsceneOn = false;
@@ -746,6 +757,7 @@
     if (fwipe >= 0) return;
     for (p = 0; p < N; p++) if (poured(p) > 0) { loose = true; break; }
     if (!loose && !fdraining && fsceneOn && !fmissing().length) return;
+    release();
     remember();
     dirty = true;
     fsceneOn = true;
@@ -958,21 +970,29 @@
     for (var i = 0; i < a.paint.length; i++) if (a.paint[i] !== b.paint[i]) return false;
     return true;
   }
-  function remember() {                      /* before a change: the box as it is, for undo to come back to */
+  function remember(later) {                 /* before a change: the box as it is, for undo to come back to. later: for a stroke,
+                                                which may yet change nothing: the oldest step makes room only once it does (release) */
     var flat = view === 'flat', s = flat ? fpicture() : picture(), top = undos[undos.length - 1];
     if (flat) fkept = null; else kept = null;
     if (top && (flat ? fsame(top, s) : same(top, s))) return null;
     undos.push(s);
-    if (undos.length > UNDO) undos.shift();
+    if (!later) trim();
     undoable();
     return s;
   }
+  function trim() { while (undos.length > UNDO) undos.shift(); }
   function undo() {
+    var top = undos[undos.length - 1];
+    if (tool.working && !strokeGrains && top && (top === stroke || !stroke)) {   /* a hand still on the sand that has changed nothing
+                                                yet: the last step is the box as it is, so the one before it is taken back */
+      if (undos.length < 2) return;
+      undos.pop();
+    }
     if (!undos.length) return;
     if (view === 'flat') { frestore(undos.pop()); fkept = null; }
     else { restore(undos.pop()); kept = null; }
     dirty = true;
-    if (tool.working) { stroke = remember(); strokeGrains = 0; }   /* a stroke still going on becomes a step of its own */
+    if (tool.working) { stroke = remember(true); strokeGrains = 0; strokeKept = null; }   /* a stroke still going on becomes a step of its own */
     undoable();
   }
   function undoable() { if (undoEl) undoEl.disabled = !undos.length; }
@@ -1002,6 +1022,8 @@
     if (!running) render();
   }
   function rebuild() {                       /* the page changed width: the same paintings in a new box */
+    release();                               /* a hand on the sand lets go first, or the rest of its stroke would be lost
+                                                at the next change of width, and not kept for the next visit */
     var s = kept || picture(), f = flatBuilt ? fkept || fpicture() : null;
     kept = s;                                /* resizing back and forth works from the picture before the first change */
     if (f) fkept = f;
@@ -1158,7 +1180,9 @@
     if (tool.down && !tool.working && performance.now() - tool.since > HOLD_MS) begin();
     var flat = view === 'flat', moved, flew, busy;
     if (tool.working) {
-      if (mode === 'push') { if (flat) fpush(); else push(); }
+      if (flat ? fwipe >= 0 || fdraining : wipe >= 0 || draining) { tool.lx = tool.x; tool.ly = tool.y; }   /* the sand is running out or
+                                                being brushed off, and whatever the hand did would go with it: it waits till then */
+      else if (mode === 'push') { if (flat) fpush(); else push(); }
       else if (mode === 'lift') lift();
       else if (flat) fpour();
       else pour();
@@ -1202,6 +1226,7 @@
     if (!scrub) return;
     var still = !scrub.moved;
     scrub = null;
+    scrubEnded = performance.now();
     if (click && still) setTint(nextStop());
     else if (!running) render();
   }
@@ -1265,7 +1290,7 @@
     if (scrub && e.pointerId === scrub.id) endScrub(e.type === 'pointerup');
     else if (e.pointerId === tool.id) release();
   }
-  function letGo() { endScrub(false); release(); }
+  function letGo() { endScrub(false); release(); barDrag = -1; }
   cv.addEventListener('pointerup', up);
   cv.addEventListener('pointercancel', up);
   cv.addEventListener('lostpointercapture', up);
@@ -1277,6 +1302,11 @@
   });
   /* no menu on the sand: the right button chooses the colour instead (see scrubTo) */
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  /* nor after a right-drag that ends off the strip: on Windows the menu opens as the button comes up, over whatever
+     is under the pointer then */
+  window.addEventListener('contextmenu', function (e) {
+    if (scrub || performance.now() - scrubEnded < 500) e.preventDefault();
+  }, true);
   /* while the pointer is over the strip: the arrow keys move along the colour bar, ctrl+z (cmd+z) undoes */
   bar.addEventListener('pointerenter', function (e) { hovering = e.pointerType !== 'touch'; });
   bar.addEventListener('pointerleave', function () { hovering = false; });
@@ -1314,9 +1344,14 @@
       hueEl.focus({ preventScroll: true });
       fromX(e);
     });
-    hueEl.addEventListener('pointermove', function (e) { if (e.pointerId === barDrag) fromX(e); });
+    hueEl.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== barDrag) return;
+      if (e.buttons & 1) fromX(e);
+      else barDrag = -1;                     /* the button came up where we could not hear it */
+    });
     hueEl.addEventListener('pointerup', function (e) { if (e.pointerId === barDrag) { fromX(e); barDrag = -1; } });
     hueEl.addEventListener('pointercancel', function (e) { if (e.pointerId === barDrag) barDrag = -1; });
+    hueEl.addEventListener('lostpointercapture', function (e) { if (e.pointerId === barDrag) barDrag = -1; });
     hueEl.addEventListener('keydown', function (e) {           /* the bar, focused, works like any slider */
       var d = { ArrowLeft: -NUDGE, ArrowDown: -NUDGE, ArrowRight: NUDGE, ArrowUp: NUDGE, PageDown: -1 / GAPS, PageUp: 1 / GAPS }[e.key];
       if (e.key === 'Home') setTint(0);
@@ -1355,7 +1390,7 @@
     }, 200);
   });
   /* leaving the page, or switching to another tab: let go of the sand and keep the painting */
-  window.addEventListener('pagehide', function () { if (dirty) persist(); });
+  window.addEventListener('pagehide', function () { letGo(); if (dirty) persist(); });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'hidden') return;
     letGo();
