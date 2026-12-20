@@ -49,7 +49,8 @@
   var SLIDE_P = 0.25;    /* chance a grain rolls one cell further: sets the angle of repose */
   var POUR = 6;          /* grains poured per frame by a hand that stays still */
   var LIFT = 4;          /* grains lifted per frame, at most, where the hand is */
-  var NEAR = 4;          /* for lifting, colours this many steps either side on the bar count as the same colour */
+  var NEAR = 3;          /* for lifting, colours this many steps either side on the bar count as the same colour:
+                            about a quarter of the way to the next named colour */
   var HOLD_MS = 180;     /* on touch, a finger must be held this long before the tool starts */
   var UNDO = 40;         /* how many steps undo can take back */
   var KEY = 'sandbar-painting';     /* where a painting is kept in the visitor's browser */
@@ -61,15 +62,19 @@
     light: [[221, 201, 161], [184, 154, 108]],
     dark: [[150, 132, 98], [118, 98, 68]]
   };
-  /* the colour bar: muted sand colours from left to right, then the neutrals. The last one is dark on the
-     white page and pale on the dark one, so that it always stands out */
+  /* the colour bar: the colours of dyed sand from left to right, red round to rose, a little softer than a
+     rainbow, then the neutrals. The last one is dark on the white page and pale on the dark one, so that it
+     always stands out */
   var STOPS = {
-    light: [[206, 132, 100], [222, 172, 82], [146, 166, 122], [96, 152, 150], [120, 148, 178], [158, 118, 150], [196, 124, 136], [221, 201, 161], [150, 141, 130], [84, 78, 72]],
-    dark: [[152, 94, 72], [166, 128, 62], [104, 122, 88], [70, 112, 110], [88, 110, 136], [118, 90, 116], [146, 92, 102], [150, 132, 98], [120, 114, 106], [196, 190, 180]]
+    light: [[196, 64, 52], [230, 122, 46], [236, 186, 56], [128, 168, 64], [54, 146, 96], [36, 150, 160], [66, 136, 206],
+      [76, 82, 176], [132, 82, 172], [206, 88, 146], [221, 201, 161], [150, 141, 130], [44, 40, 38]],
+    dark: [[150, 50, 42], [176, 94, 36], [180, 142, 44], [98, 128, 50], [42, 112, 74], [28, 116, 124], [52, 104, 158],
+      [62, 66, 138], [102, 64, 132], [158, 68, 112], [150, 132, 98], [120, 114, 106], [196, 190, 180]]
   };
-  var NAMES = ['terracotta', 'ochre', 'sage', 'teal', 'slate blue', 'plum', 'rose', 'sand', 'stone', 'charcoal'];
+  var NAMES = ['brick red', 'orange', 'gold', 'leaf green', 'green', 'teal', 'sky blue', 'indigo', 'purple', 'rose', 'sand', 'stone', 'black'];
+  var GAPS = NAMES.length - 1;     /* the named colours sit at 0, 1/GAPS, 2/GAPS ... 1 along the bar */
   var STEPS = 128;       /* the bar is cut into this many colours */
-  var NUDGE = 1 / 36;    /* how far an arrow key moves along the bar */
+  var NUDGE = 1 / (4 * GAPS);      /* how far an arrow key moves along the bar: a quarter of the way to the next named colour */
   var SHADES = 8;        /* every colour comes in 8 shades, darker to lighter, for the look of grains */
   var DRY = 0, WET = 1, FIRST = 2 * SHADES, COLOURS = FIRST + STEPS * SHADES;
   var PAINT = -1;        /* id of poured grains; grains of the scene carry the index of their place */
@@ -123,11 +128,11 @@
   function shade(base) { return base + (Math.random() * SHADES | 0); }
   function knob() {                          /* show on the bar where the colour is */
     if (!hueEl) return;
-    var i = Math.round(tint * 9);
+    var i = Math.round(tint * GAPS);
     hueEl.style.setProperty('--t', tint.toFixed(4));
     hueEl.style.setProperty('--c', rgb(along(tint)));
     hueEl.setAttribute('aria-valuenow', String(Math.round(tint * 100)));
-    hueEl.setAttribute('aria-valuetext', i === 9 && dark ? 'chalk' : NAMES[i]);
+    hueEl.setAttribute('aria-valuetext', i === GAPS && dark ? 'chalk' : NAMES[i]);
   }
   function setTint(t) {                      /* a colour picked on the bar, with an arrow key or with the right button */
     tint = Math.max(0, Math.min(1, t));
@@ -135,8 +140,8 @@
     if (!running) render();
   }
   function nextStop() {                      /* right-click: on to the next named colour of the bar, round to the first */
-    var i = Math.floor(tint * 9 + 1e-6) + 1;
-    return i > 9 ? 0 : i / 9;
+    var i = Math.floor(tint * GAPS + 1e-6) + 1;
+    return i > GAPS ? 0 : i / GAPS;
   }
 
   /* ---------- cells ---------- */
@@ -1313,7 +1318,7 @@
     hueEl.addEventListener('pointerup', function (e) { if (e.pointerId === barDrag) { fromX(e); barDrag = -1; } });
     hueEl.addEventListener('pointercancel', function (e) { if (e.pointerId === barDrag) barDrag = -1; });
     hueEl.addEventListener('keydown', function (e) {           /* the bar, focused, works like any slider */
-      var d = { ArrowLeft: -NUDGE, ArrowDown: -NUDGE, ArrowRight: NUDGE, ArrowUp: NUDGE, PageDown: -1 / 9, PageUp: 1 / 9 }[e.key];
+      var d = { ArrowLeft: -NUDGE, ArrowDown: -NUDGE, ArrowRight: NUDGE, ArrowUp: NUDGE, PageDown: -1 / GAPS, PageUp: 1 / GAPS }[e.key];
       if (e.key === 'Home') setTint(0);
       else if (e.key === 'End') setTint(1);
       else if (d) setTint(tint + d);
