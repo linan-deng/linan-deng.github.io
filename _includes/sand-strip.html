@@ -1,10 +1,14 @@
-<section class="sandbar" id="sandbar" aria-label="Sand painting: pick a colour on the bar and a tool beside it, then press and hold on the strip">
+<section class="sandbar" id="sandbar" aria-label="Sand painting: pick a colour on the bar, a tool and a view beside it, then press and hold on the strip">
   <div class="sandbar__bar">
     <span class="sandbar__hue" id="sandbar-hue" role="slider" tabindex="0" aria-label="Sand colour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="sandbar__knob"></span></span>
-    <span class="sandbar__modes" role="group" aria-label="Tool">
-      <button type="button" class="sandbar__btn sandbar__mode" data-mode="pour" aria-pressed="true" title="Pour sand in the colour of the bar">pour</button>
-      <button type="button" class="sandbar__btn sandbar__mode" data-mode="push" aria-pressed="false" title="Push the sand about with a finger: none is added or taken away">push</button>
-      <button type="button" class="sandbar__btn sandbar__mode" data-mode="lift" aria-pressed="false" title="Press on a colour in the sand to lift it away, a few grains at a time">lift</button>
+    <span class="sandbar__group" role="group" aria-label="Tool">
+      <button type="button" class="sandbar__btn sandbar__seg" data-mode="pour" aria-pressed="true" title="Pour sand in the colour of the bar">pour</button>
+      <button type="button" class="sandbar__btn sandbar__seg" data-mode="push" aria-pressed="false" title="Push the sand about with a finger: none is added or taken away">push</button>
+      <button type="button" class="sandbar__btn sandbar__seg" data-mode="lift" aria-pressed="false" title="Press on a colour in the sand to lift it away, a few grains at a time">lift</button>
+    </span>
+    <span class="sandbar__group" role="group" aria-label="View">
+      <button type="button" class="sandbar__btn sandbar__seg" data-view="side" aria-pressed="true" title="The box seen from the side: the sand falls and heaps up on the floor">side</button>
+      <button type="button" class="sandbar__btn sandbar__seg" data-view="flat" aria-pressed="false" title="The box laid flat and seen from above, like a table: the sand stays where it is poured">flat</button>
     </span>
     <span class="sandbar__tools">
       <button type="button" class="sandbar__btn" id="sandbar-undo" title="Take back the last stroke, clear or reset (ctrl+z)" disabled>undo</button>

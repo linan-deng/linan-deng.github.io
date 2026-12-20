@@ -3,12 +3,15 @@
    "Thanks for the visit" in wet sand rises from the floor of the box, and
    visitors paint around it with three tools: pour sand in any colour of the
    bar above the box, push the sand about with a finger, or press on a colour
-   in the sand to lift it away. Clear lets all the sand run out through the
-   floor, for an empty box to paint in; reset brushes the painting away and
-   brings the words back; undo takes back the last stroke, clear or reset;
-   save downloads the painting as a picture. A painting stays in the
-   visitor's own browser (localStorage) and is there again on the next visit.
-   Runs only while the strip is on screen and something moves.
+   in the sand to lift it away. The box is seen from the side, where the sand
+   falls to the floor, or laid flat and seen from above, where it stays where
+   it is poured, like sand on a table; each view keeps a painting of its own.
+   Clear lets all the sand run out, for an empty box to paint in; reset
+   brushes the painting away and brings the words back; undo takes back the
+   last stroke, clear or reset; save downloads the painting as a picture. A
+   painting stays in the visitor's own browser (localStorage) and is there
+   again on the next visit. Runs only while the strip is on screen and
+   something moves.
    ========================================================================== */
 (function () {
   'use strict';
@@ -19,7 +22,7 @@
   var ctx = cv.getContext('2d');
   var off = document.createElement('canvas'), octx = off.getContext('2d');
   var hintEl = document.getElementById('sandbar-hint'), hueEl = document.getElementById('sandbar-hue');
-  var undoEl = document.getElementById('sandbar-undo'), modeEls = bar.querySelectorAll('.sandbar__mode');
+  var undoEl = document.getElementById('sandbar-undo'), modeEls = bar.querySelectorAll('[data-mode]'), viewEls = bar.querySelectorAll('[data-view]');
   var fingers = !!(window.matchMedia && window.matchMedia('(hover: none)').matches);   /* a phone or a tablet: no mouse */
   /* what each tool does, said under the strip */
   var HINTS = fingers ? {
@@ -50,6 +53,7 @@
   var HOLD_MS = 180;     /* on touch, a finger must be held this long before the tool starts */
   var UNDO = 40;         /* how many steps undo can take back */
   var KEY = 'sandbar-painting';     /* where a painting is kept in the visitor's browser */
+  var KEY_FLAT = 'sandbar-flat', KEY_VIEW = 'sandbar-view';   /* the painting laid flat, and the view last used */
   var ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';   /* two letters per colour when kept */
 
   /* the scene's two sands: dry for the bed, wet for the words */
@@ -77,7 +81,9 @@
   var count = 0, frameNo = 0, flip = 0, last = 0;
   var running = false, visible = false, introduced = false, hovering = false, welcome = false;
   var sceneOn = true, wipe = -1, draining = 0, noting = '', noteTimer = 0;
-  var undos = [], kept = null, dirty = false, stroke = null, strokeGrains = 0;
+  var view = 'side';     /* the box seen from the side, or laid flat */
+  var stacks = { side: [], flat: [] }, undos = stacks.side;      /* undo steps, one list for each view: undos is the one in view */
+  var kept = null, dirty = false, stroke = null, strokeGrains = 0, seen = false;
   var dunes = [Math.random() * 6.28, Math.random() * 6.28];   /* the shape of the bed: kept with a painting, so it lies the same next time */
   /* the hand on the sand; working: the tool has started (at once for a mouse, after a moment's hold for a finger) */
   var tool = { id: -1, x: -99, y: -99, sx: 0, sy: 0, lx: 0, ly: 0, type: '', ring: false, down: false, working: false, since: 0 };
@@ -172,25 +178,32 @@
     flights = []; finger = []; motes = []; wipe = -1; draining = 0;
     scene();
   }
-  function scene() {                         /* where each grain of the words and of the bed belongs */
+  function lettering(flat) {                 /* the places the words cover: standing on the floor, or, laid flat, across
+                                                the middle of the box, a little smaller */
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
-    var g = c.getContext('2d'), text = TEXT, size, p, x, y;
+    var g = c.getContext('2d'), text = TEXT, size, k = flat ? 0.7 : 0.78, p;
     var font = function (s) { return '700 ' + s + 'px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; };
     g.font = font(100);
-    size = Math.floor(Math.min(H * 0.78, 100 * W * 0.82 / g.measureText(text).width));
+    size = Math.floor(Math.min(H * k, 100 * W * 0.82 / g.measureText(text).width));
     if (size < 18) {                          /* too narrow for the full line: say it short */
       text = TEXT_SHORT;
-      size = Math.floor(Math.min(H * 0.78, 100 * W * 0.7 / g.measureText(text).width));
+      size = Math.floor(Math.min(H * k, 100 * W * 0.7 / g.measureText(text).width));
     }
     g.font = font(size);
     g.textAlign = 'center';
     g.textBaseline = 'alphabetic';
     g.fillStyle = '#000';
-    g.fillText(text, W / 2, H);               /* baseline on the floor */
-    var d = g.getImageData(0, 0, W, H).data, taken = new Uint8Array(N);
+    if (flat) g.fillText(text, W / 2, Math.round((H + (g.measureText(text).actualBoundingBoxAscent || size * 0.72)) / 2));
+    else g.fillText(text, W / 2, H);          /* baseline on the floor */
+    var d = g.getImageData(0, 0, W, H).data, on = new Uint8Array(N);
+    for (p = 0; p < N; p++) if (d[p * 4 + 3] > 110) on[p] = 1;
+    return on;
+  }
+  function scene() {                         /* where each grain of the words and of the bed belongs */
+    var taken = lettering(false), p, x, y;
     homes = []; homeCol = [];
-    for (p = 0; p < N; p++) if (d[p * 4 + 3] > 110) { homes.push(p); homeCol.push(shade(WET * SHADES)); taken[p] = 1; }
+    for (p = 0; p < N; p++) if (taken[p]) { homes.push(p); homeCol.push(shade(WET * SHADES)); }
     letterCount = homes.length;
     var a = dunes[0], b = dunes[1];
     for (x = 0; x < W; x++) {                 /* low dunes */
@@ -376,8 +389,9 @@
   function block(cx, cy) {                   /* the finger takes up room: sand rests on it and cannot fall into its hollow */
     disk(cx, cy, R_PUSH, function (p) { blocked[p] = 1; finger.push(p); });
   }
-  function unblock() {
-    for (var i = 0; i < finger.length; i++) blocked[finger[i]] = 0;
+  function unblock() {                       /* laid flat, the sand heaped round the finger may slide back in once it goes */
+    var flat = view === 'flat' && flatBuilt;
+    for (var i = 0; i < finger.length; i++) { blocked[finger[i]] = 0; if (flat) stirAround(finger[i]); }
     finger = [];
   }
 
@@ -389,8 +403,8 @@
     var n = Math.max(1, Math.ceil(len / 2)), got = 0;
     for (var i = 1; i <= n; i++) {
       var cx = tool.lx + dx * i / n, cy = tool.ly + dy * i / n;
-      if (lifting < 0) lifting = colourAt(cx, cy);         /* pressed on no sand: the first colour the hand reaches */
-      if (lifting >= 0) got += suck(cx, cy, lifting);
+      if (lifting < 0) lifting = colourUnder(cx, cy);      /* pressed on no sand: the first colour the hand reaches */
+      if (lifting >= 0) got += view === 'flat' ? fsuck(cx, cy, lifting) : suck(cx, cy, lifting);
     }
     tool.lx = tool.x; tool.ly = tool.y;
     if (got) { strokeGrains += got; dirty = true; misses = 0; }
@@ -406,6 +420,7 @@
     });
     return best;
   }
+  function colourUnder(cx, cy) { return view === 'flat' ? fcolourAt(cx, cy) : colourAt(cx, cy); }
   function suck(cx, cy, want) {
     var near = [], k;
     disk(cx, cy, R_LIFT, function (p, ex, ey) {
@@ -446,7 +461,7 @@
     stroke = remember();
     strokeGrains = 0;
     misses = 0;
-    lifting = mode === 'lift' ? colourAt(tool.x, tool.y) : -1;   /* each stroke of the lift takes the colour it is pressed on */
+    lifting = mode === 'lift' ? colourUnder(tool.x, tool.y) : -1;   /* each stroke of the lift takes the colour it is pressed on */
   }
   function release() {
     if (!tool.down) return;
@@ -510,6 +525,408 @@
     if (edge - 6 >= W) { wipe = -1; rise(missing(), false); }
   }
 
+  /* ---------- the box laid flat: sand poured onto a table, seen from above ----------
+     Each place on the table holds a short stack of grains, and the top one is the colour seen. A poured grain
+     rolls down the heap it lands on till the slope is no steeper than sand can lie, so heaps come out round.
+     The light comes from the top left: slopes facing it are lighter, the others darker, and a heap casts a
+     little shadow; sand one or two grains thin lets the page show through. The words lie on the table in
+     wet sand, a few grains thick; as on its side, the tools move and lift only the sand that was poured */
+  var DEEP = 20;                             /* the most grains a stack holds */
+  var hgt, lay, fbase, stirred, fpending;    /* per place: how many grains; their colours from the bottom up, DEEP to
+                                                a place; how many at the bottom are the words'; marked for sift();
+                                                the words' grains there are on their way */
+  var flatBuilt = false, fsceneOn = true, fintroduced = false, fkept = null, fwipe = -1, fdraining = 0, fclock = 0;
+  var fhomes = [], fhomeH = [], fhomeCol = [], fdrops = [], astir = [];
+  var NB = [1, 0, -1, 0, 0, 1, 0, -1, 1, 1, -1, -1, 1, -1, -1, 1];   /* the eight neighbours as dx, dy: the sides, then the corners */
+
+  function buildFlat() {                     /* the table, the size of the box */
+    hgt = new Uint8Array(N); fbase = new Uint8Array(N); lay = new Uint16Array(N * DEEP); stirred = new Uint8Array(N);
+    astir = []; fdrops = []; fwipe = -1; fdraining = 0;
+    var on = lettering(true), inner = new Uint8Array(N), core = new Uint8Array(N), p, x, y;
+    for (p = 0; p < N; p++) {                /* the words stand higher in the middle of their strokes than at the edges */
+      x = p % W; y = p / W | 0;
+      inner[p] = on[p] && x > 0 && x < W - 1 && y > 0 && y < H - 1 && on[p - 1] && on[p + 1] && on[p - W] && on[p + W] ? 1 : 0;
+    }
+    for (p = 0; p < N; p++) {
+      x = p % W; y = p / W | 0;
+      core[p] = inner[p] && x > 0 && x < W - 1 && y > 0 && y < H - 1 && inner[p - 1] && inner[p + 1] && inner[p - W] && inner[p + W] ? 1 : 0;
+    }
+    fhomes = []; fhomeH = []; fhomeCol = [];
+    for (p = 0; p < N; p++) if (on[p]) { fhomes.push(p); fhomeH.push(2 + inner[p] + core[p]); fhomeCol.push(shade(WET * SHADES)); }
+    fpending = new Uint8Array(fhomes.length);
+    flatBuilt = true;
+  }
+  function openFlat() {                      /* the first time the box is laid flat: set the table, with what was kept */
+    if (flatBuilt) return;
+    buildFlat();
+    frestore(fkept || fblank());
+  }
+  function poured(p) { return hgt[p] - fbase[p]; }        /* the grains of a stack the tools may move */
+  function topCol(p) { return lay[p * DEEP + hgt[p] - 1]; }
+  function stir(p) { if (!stirred[p]) { stirred[p] = 1; astir.push(p); } }
+  function stirAround(p) {                   /* a place changed: it and the places round it may have grains to slide */
+    var x = p % W, y = p / W | 0;
+    for (var j = 0; j < 16; j += 2) {
+      var nx = x + NB[j], ny = y + NB[j + 1];
+      if (nx >= 0 && nx < W && ny >= 0 && ny < H) stir(ny * W + nx);
+    }
+    stir(p);
+  }
+  function downhill(p, extra) {              /* where the top grain of p rolls to, or -1 where it rests: the neighbour the
+                                                slope falls to most steeply, if steeper than sand can lie (two grains a
+                                                place, about as steep across the corners). extra: a grain about to land */
+    var x = p % W, y = p / W | 0, h = hgt[p] + extra, best = -1, most = 1, o = (Math.random() * 8 | 0) * 2;
+    for (var i = 0; i < 16; i += 2) {
+      var j = (i + o) & 15, nx = x + NB[j], ny = y + NB[j + 1];
+      if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+      var q = ny * W + nx;
+      if (blocked[q] || hgt[q] >= DEEP) continue;
+      var s = (h - hgt[q]) / (j < 8 ? 2.5 : 3.54);
+      if (s > most) { most = s; best = q; }
+    }
+    return best;
+  }
+  function lowest(p) {                       /* a full stack: the grain goes to the lowest neighbour with room */
+    var x = p % W, y = p / W | 0, best = -1, h = DEEP, o = (Math.random() * 8 | 0) * 2;
+    for (var i = 0; i < 16; i += 2) {
+      var j = (i + o) & 15, nx = x + NB[j], ny = y + NB[j + 1];
+      if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+      var q = ny * W + nx;
+      if (!blocked[q] && hgt[q] < h) { h = hgt[q]; best = q; }
+    }
+    return best;
+  }
+  function drop(p, c) {                      /* a poured grain lands on p and rolls down till it rests; false: no room */
+    for (var n = 0; n < 64; n++) {
+      var q = hgt[p] >= DEEP ? lowest(p) : downhill(p, 1);
+      if (q < 0) break;
+      p = q;
+    }
+    if (hgt[p] >= DEEP || blocked[p]) return false;
+    lay[p * DEEP + hgt[p]] = c;
+    hgt[p]++;
+    return true;
+  }
+  function sift() {                          /* grains on slopes too steep slide one place down, a place a frame, as sand flows */
+    if (!astir.length) return 0;
+    var list = astir, moved = 0, i, p, q;
+    astir = [];
+    for (i = 0; i < list.length; i++) stirred[list[i]] = 0;
+    for (i = 0; i < list.length; i++) {
+      p = list[i];
+      if (poured(p) <= 0 || blocked[p]) continue;
+      q = downhill(p, 0);
+      if (q < 0) continue;
+      lay[q * DEEP + hgt[q]] = lay[p * DEEP + hgt[p] - 1];
+      hgt[q]++; hgt[p]--;
+      moved++;
+      stirAround(p); stir(q);
+    }
+    return moved;
+  }
+
+  /* pour: the sand falls in a little cloud round the hand, most of it in the middle, and heaps up */
+  function fpour() {
+    if (fdraining) return;
+    var dx = tool.x - tool.lx, dy = tool.y - tool.ly, placed = 0;
+    var n = POUR + 2 + Math.ceil(Math.sqrt(dx * dx + dy * dy) * 3);   /* a little more than on its side: a line lies thin on a table */
+    for (var i = 0; i < n; i++) {
+      var t = (i + Math.random()) / n, a = Math.random() * 6.2832;
+      var r = Math.min(R, R * 0.4 * Math.sqrt(-2 * Math.log(1 - Math.random() * 0.999)));
+      var x = Math.max(0, Math.min(W - 1, Math.floor(tool.lx + dx * t + Math.cos(a) * r)));
+      var y = Math.max(0, Math.min(H - 1, Math.floor(tool.ly + dy * t + Math.sin(a) * r)));
+      if (drop(y * W + x, shade(tone()))) placed++;
+    }
+    tool.lx = tool.x; tool.ly = tool.y;
+    if (placed) { strokeGrains += placed; dirty = true; }
+    else say('full to the top here: pour somewhere else, or clear the box');
+  }
+  /* push: the finger ploughs through the sand. What lies under it is moved out past its rim, ahead of it and to
+     the sides, each stack whole so its colours stay in order, and the heaped rim slides down where it is too
+     steep: a groove with banks. Held still, it presses a hollow */
+  function fpush() {
+    var dx = tool.x - tool.lx, dy = tool.y - tool.ly, len = Math.sqrt(dx * dx + dy * dy);
+    var n = Math.max(1, Math.ceil(len)), ux = len ? dx / len : 0, uy = len ? dy / len : 0, moved = 0;
+    unblock();
+    for (var i = 1; i <= n; i++) moved += fplough(tool.lx + dx * i / n, tool.ly + dy * i / n, ux, uy);
+    block(tool.x, tool.y);
+    tool.lx = tool.x; tool.ly = tool.y;
+    if (moved) { strokeGrains += moved; dirty = true; }
+  }
+  function fplough(cx, cy, ux, uy) {
+    var moved = 0;
+    disk(cx, cy, R_PUSH, function (p, ex, ey) {
+      var k = poured(p);
+      if (k <= 0) return;
+      var d = Math.sqrt(ex * ex + ey * ey) || 1, vx = ex / d + ux * 1.5, vy = ey / d + uy * 1.5, v = Math.sqrt(vx * vx + vy * vy);
+      if (v < 1e-6) { vx = 1; vy = 0; } else { vx /= v; vy /= v; }
+      var q = rim(p, cx, cy, vx, vy);
+      if (q < 0) q = rim(p, cx, cy, -vx, -vy);       /* against the frame: out the other way */
+      if (q < 0) return;
+      var m = Math.min(k, DEEP - hgt[q]), from = hgt[p] - m;
+      for (var j = 0; j < m; j++) lay[q * DEEP + hgt[q] + j] = lay[p * DEEP + from + j];
+      hgt[q] += m; hgt[p] -= m;
+      moved += m;
+      stirAround(q); stirAround(p);
+    });
+    return moved;
+  }
+  function rim(p, cx, cy, vx, vy) {          /* the first place with room out past the finger's rim, from p going (vx, vy); -1 at the frame */
+    var x = p % W + 0.5, y = (p / W | 0) + 0.5;
+    for (var s = 0.5; s < 2 * R_PUSH + 8; s += 0.5) {
+      var qx = Math.floor(x + vx * s), qy = Math.floor(y + vy * s);
+      if (qx < 0 || qx >= W || qy < 0 || qy >= H) return -1;
+      var ex = qx + 0.5 - cx, ey = qy + 0.5 - cy, q = qy * W + qx;
+      if (ex * ex + ey * ey > R_PUSH * R_PUSH && hgt[q] < DEEP) return q;
+    }
+    return -1;
+  }
+  /* lift, laid flat: only the grains on top are seen, so those are the ones taken; where one goes, the grain
+     under it shows, and taken too if it is of the same colour */
+  function fcolourAt(cx, cy) {               /* the colour of the poured sand on top under the hand, as a step of the bar:
+                                                the grain right there, or else the nearest in reach; -1 for none */
+    var x = Math.floor(cx), y = Math.floor(cy), p = y * W + x, best = -1, near = Infinity;
+    if (!flatBuilt) return -1;
+    if (x >= 0 && x < W && y >= 0 && y < H && poured(p) > 0) return (topCol(p) - FIRST) >> 3;
+    disk(cx, cy, R_LIFT, function (q, ex, ey) {
+      var d = ex * ex + ey * ey;
+      if (d < near && poured(q) > 0) { near = d; best = (topCol(q) - FIRST) >> 3; }
+    });
+    return best;
+  }
+  function fsuck(cx, cy, want) {
+    var near = [], k;
+    disk(cx, cy, R_LIFT, function (p, ex, ey) {
+      if (poured(p) > 0 && Math.abs(((topCol(p) - FIRST) >> 3) - want) <= NEAR) near.push([ex * ex + ey * ey, p]);
+    });
+    near.sort(function (a, b) { return a[0] - b[0]; });
+    for (k = 0; k < near.length && k < LIFT; k++) {
+      var p = near[k][1];
+      motes.push({ x: p % W + 0.5, y: (p / W | 0) + 0.5, c: table[topCol(p)], t: 0, dur: 0.15 + Math.random() * 0.15 });
+      hgt[p]--;
+      stirAround(p);
+    }
+    return k;
+  }
+
+  /* clear, laid flat: the table lets the sand through, a grain at a time from the top of every stack, so thin
+     sand is gone first and the heaps sink. Reset: the poured sand is brushed off, left to right, and the
+     words are poured back where they are missing */
+  function fclear() {
+    var p, any = false;
+    if (fdraining) return;
+    for (p = 0; p < N; p++) if (hgt[p]) { any = true; break; }
+    if (!any && !fdrops.length) return;
+    remember();
+    dirty = true;
+    fsceneOn = false;
+    fdrops = []; fpending.fill(0); fwipe = -1;
+    say('');
+    if (reduce) { hgt.fill(0); fbase.fill(0); }
+    else fdraining = 1;
+    kick();
+    if (!running) render();
+  }
+  function fsink() {
+    var left = 0;
+    for (var p = 0; p < N; p++) {
+      if (!hgt[p]) continue;
+      if (Math.random() < 0.3) { hgt[p]--; if (fbase[p] > hgt[p]) fbase[p] = hgt[p]; }
+      if (hgt[p]) left++;
+    }
+    if (!left || ++fdraining > 400) { hgt.fill(0); fbase.fill(0); fdraining = 0; }
+  }
+  function freset() {
+    var p, loose = false;
+    if (fwipe >= 0) return;
+    for (p = 0; p < N; p++) if (poured(p) > 0) { loose = true; break; }
+    if (!loose && !fdraining && fsceneOn && !fmissing().length) return;
+    remember();
+    dirty = true;
+    fsceneOn = true;
+    fdraining = 0;
+    say('');
+    if (reduce) {
+      for (p = 0; p < N; p++) hgt[p] = fbase[p];
+      frain(fmissing(), true);
+    } else if (loose) fwipe = 0;
+    else frain(fmissing(), false);
+    kick();
+    if (!running) render();
+  }
+  function fbrush() {
+    fwipe += Math.max(4, W / 45);
+    var edge = Math.floor(fwipe);
+    for (var p = 0; p < N; p++) {
+      if (poured(p) <= 0) continue;
+      var x = p % W;
+      if (x < edge - 6 || (x < edge && Math.random() < 0.35)) hgt[p] = fbase[p];   /* a ragged front */
+    }
+    if (edge - 6 >= W) { fwipe = -1; frain(fmissing(), false); }
+  }
+  function fmissing() {                      /* places of the words short of grains, and none on their way */
+    var ids = [];
+    for (var id = 0; id < fhomes.length; id++) if (fbase[fhomes[id]] < fhomeH[id] && !fpending[id]) ids.push(id);
+    return ids;
+  }
+  function frain(ids, instant) {             /* the words are poured onto the table, left to right */
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i];
+      if (instant) { fgrow(id, fhomeH[id]); continue; }
+      fpending[id] = 1;
+      fdrops.push({ id: id, t0: fclock + (fhomes[id] % W / W) * 0.6 + Math.random() * 0.35 });
+    }
+    kick();
+  }
+  function fgrow(id, n) {                    /* the words' grains at their place, up to n: under any poured sand there */
+    var p = fhomes[id], c = fhomeCol[id], k;
+    while (fbase[p] < n && hgt[p] < DEEP) {
+      for (k = hgt[p]; k > fbase[p]; k--) lay[p * DEEP + k] = lay[p * DEEP + k - 1];
+      lay[p * DEEP + fbase[p]] = c;
+      fbase[p]++; hgt[p]++;
+    }
+    stir(p);
+  }
+  function fpourIn(dt) {                     /* a grain every few frames at each place, till the words stand whole */
+    if (!fdrops.length) return false;
+    fclock += dt;
+    var keep = [];
+    for (var i = 0; i < fdrops.length; i++) {
+      var f = fdrops[i], n = Math.min(fhomeH[f.id], Math.floor((fclock - f.t0) / 0.05) + 1);
+      if (n > 0) fgrow(f.id, n);
+      if (n < fhomeH[f.id] && fbase[fhomes[f.id]] < fhomeH[f.id] && hgt[fhomes[f.id]] < DEEP) keep.push(f);
+      else fpending[f.id] = 0;
+    }
+    fdrops = keep;
+    return true;
+  }
+
+  /* the flat painting as a picture: the poured stacks, each with its colours from the bottom up */
+  function fpicture() {
+    var at = [], len = [], cols = [], n = 0, p, i;
+    if (!fdraining && fwipe < 0) for (p = 0; p < N; p++) {
+      if (poured(p) <= 0) continue;
+      at.push(p); len.push(poured(p));
+      for (i = fbase[p]; i < hgt[p]; i++) cols.push(lay[p * DEEP + i]);
+      n += poured(p);
+    }
+    return { flat: true, w: W, h: H, scene: fsceneOn, at: Uint32Array.from(at), len: Uint8Array.from(len), cols: Uint16Array.from(cols), n: n };
+  }
+  function fblank() { return { flat: true, w: W, h: H, scene: true, at: new Uint32Array(0), len: new Uint8Array(0), cols: new Uint16Array(0), n: 0 }; }
+  function fsame(a, b) {
+    var i;
+    if (a.w !== b.w || a.h !== b.h || a.scene !== b.scene || a.n !== b.n || a.at.length !== b.at.length) return false;
+    for (i = 0; i < a.at.length; i++) if (a.at[i] !== b.at[i] || a.len[i] !== b.len[i]) return false;
+    for (i = 0; i < a.cols.length; i++) if (a.cols[i] !== b.cols[i]) return false;
+    return true;
+  }
+  function frestore(s) {                     /* lay a picture onto the table, stretched to the table's size now */
+    var i, j, k, p, x, y;
+    fdrops = []; fwipe = -1; fdraining = 0; motes = []; finger = []; astir = [];
+    hgt.fill(0); fbase.fill(0); blocked.fill(0); fpending.fill(0); stirred.fill(0);
+    fsceneOn = s.scene;
+    if (fsceneOn && (fintroduced || s.n)) {   /* on an empty table the words are poured in when it is first seen; under a */
+      for (i = 0; i < fhomes.length; i++) fgrow(i, fhomeH[i]);   /* painting they are there already, so it lies as it was */
+      fintroduced = true;
+    }
+    if (s.w === W && s.h === H) {
+      for (i = 0, j = 0; i < s.at.length; i++) {
+        p = s.at[i];
+        for (k = 0; k < s.len[i]; k++, j++) if (hgt[p] < DEEP) lay[p * DEEP + hgt[p]++] = s.cols[j];
+        stirAround(p);
+      }
+    } else {                                 /* another size: each place takes the stack of the place it stretches from, */
+      var from = new Int32Array(s.w * s.h).fill(-1), start = new Uint32Array(s.at.length);   /* as on its side */
+      for (i = 0, j = 0; i < s.at.length; i++) { from[s.at[i]] = i; start[i] = j; j += s.len[i]; }
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+        i = from[Math.min(s.h - 1, Math.floor(y * s.h / H)) * s.w + Math.min(s.w - 1, Math.floor(x * s.w / W))];
+        if (i < 0) continue;
+        p = y * W + x;
+        for (k = 0; k < s.len[i]; k++) if (hgt[p] < DEEP) lay[p * DEEP + hgt[p]++] = s.cols[start[i] + k];
+        stirAround(p);
+      }
+    }
+    say('');
+    kick();
+    if (!running) render();
+  }
+  function fencode(s) {                      /* 4 letters for a place, 1 for how many grains, 2 for each grain's colour */
+    var out = [], j = 0, i, k, p, c;
+    for (i = 0; i < s.at.length; i++) {
+      p = s.at[i];
+      out.push(ABC.charAt(p >> 18 & 63) + ABC.charAt(p >> 12 & 63) + ABC.charAt(p >> 6 & 63) + ABC.charAt(p & 63) + ABC.charAt(s.len[i]));
+      for (k = 0; k < s.len[i]; k++, j++) { c = s.cols[j]; out.push(ABC.charAt(c >> 6) + ABC.charAt(c & 63)); }
+    }
+    return out.join('');
+  }
+  function fload() {
+    try {
+      var o = JSON.parse(localStorage.getItem(KEY_FLAT) || 'null'), d, at = [], len = [], cols = [], i = 0, n = 0, p, k, v, c;
+      var val = function (ch) { var x = ABC.indexOf(ch); if (x < 0) throw new Error('bad'); return x; };
+      if (!o || o.v !== 1 || typeof o.data !== 'string') return null;
+      if ((o.w | 0) !== o.w || (o.h | 0) !== o.h || o.w < 1 || o.h < 1 || o.w > 4000 || o.h > 400) return null;
+      d = o.data;
+      while (i < d.length) {
+        if (i + 5 > d.length) return null;
+        p = val(d.charAt(i)) << 18 | val(d.charAt(i + 1)) << 12 | val(d.charAt(i + 2)) << 6 | val(d.charAt(i + 3));
+        k = val(d.charAt(i + 4));
+        i += 5;
+        if (p >= o.w * o.h || k < 1 || k > DEEP || i + 2 * k > d.length) return null;
+        at.push(p); len.push(k); n += k;
+        for (v = 0; v < k; v++, i += 2) {
+          c = val(d.charAt(i)) * 64 + val(d.charAt(i + 1));
+          if (c < FIRST || c >= COLOURS) return null;
+          cols.push(c);
+        }
+      }
+      if (!n) return null;
+      return { flat: true, w: o.w, h: o.h, scene: o.scene !== false, at: Uint32Array.from(at), len: Uint8Array.from(len), cols: Uint16Array.from(cols), n: n };
+    } catch (e) { return null; }
+  }
+  function paintFlat() {                     /* the table as pixels: the colour on top, lit from the top left */
+    var shadow = dark ? 0 : (34 << 16 | 46 << 8 | 62), p, x, y, h, cast, c, f, r, g, b, sx, sy;
+    for (p = 0; p < N; p++) {
+      h = hgt[p]; x = p % W; y = p / W | 0;
+      if (!h) {                              /* bare table, maybe in the shadow of a heap to its top left */
+        cast = Math.max(x ? hgt[p - 1] : 0, y ? hgt[p - W] : 0, x && y ? hgt[p - W - 1] : 0);
+        buf[p] = cast ? ((Math.min(80, 10 + cast * 7) << 24) | shadow) >>> 0 : 0;
+        continue;
+      }
+      sx = (x < W - 1 ? hgt[p + 1] : h) - (x ? hgt[p - 1] : h);     /* the slope here: rising to the bottom right, it faces the light */
+      sy = (y < H - 1 ? hgt[p + W] : h) - (y ? hgt[p - W] : h);
+      f = Math.max(0.62, Math.min(1.32, 1 + 0.05 * (sx + sy)));
+      c = table[lay[p * DEEP + h - 1]];
+      r = Math.min(255, (c & 255) * f); g = Math.min(255, (c >> 8 & 255) * f); b = Math.min(255, (c >> 16 & 255) * f);
+      buf[p] = ((h > 2 ? 255 : h > 1 ? 235 : 185) << 24 | b << 16 | g << 8 | r) >>> 0;
+    }
+  }
+
+  /* ---------- side or flat ---------- */
+  function setView(v) {
+    if (v === view || !stacks[v]) return;
+    endScrub(false);
+    release();
+    motes = [];
+    view = v;
+    if (v === 'flat') openFlat();
+    showView();
+    undos = stacks[view];
+    undoable();
+    welcome = false;
+    say(v === 'flat' ? 'laid flat: the sand stays where it is poured, as on a table' : 'on its side again: the sand falls to the floor');
+    dirty = true;                            /* the view is kept for the next visit too */
+    if (seen) introduce();
+    kick();
+    if (!running) render();
+  }
+  function showView() {
+    for (var i = 0; i < viewEls.length; i++) viewEls[i].setAttribute('aria-pressed', viewEls[i].getAttribute('data-view') === view ? 'true' : 'false');
+  }
+  function introduce() {                     /* the words come, the first time each view is seen */
+    if (view === 'flat') { if (!fintroduced) { fintroduced = true; if (fsceneOn) frain(fmissing(), reduce); } }
+    else if (!introduced) { introduced = true; if (sceneOn) rise(missing(), reduce); }
+  }
+
   /* ---------- the words under the strip ---------- */
   function hint(text) {
     if (hintEl) hintEl.textContent = text || HINTS[mode];
@@ -537,9 +954,9 @@
     return true;
   }
   function remember() {                      /* before a change: the box as it is, for undo to come back to */
-    var s = picture(), top = undos[undos.length - 1];
-    kept = null;
-    if (top && same(top, s)) return null;
+    var flat = view === 'flat', s = flat ? fpicture() : picture(), top = undos[undos.length - 1];
+    if (flat) fkept = null; else kept = null;
+    if (top && (flat ? fsame(top, s) : same(top, s))) return null;
     undos.push(s);
     if (undos.length > UNDO) undos.shift();
     undoable();
@@ -547,8 +964,9 @@
   }
   function undo() {
     if (!undos.length) return;
-    restore(undos.pop());
-    kept = null; dirty = true;
+    if (view === 'flat') { frestore(undos.pop()); fkept = null; }
+    else { restore(undos.pop()); kept = null; }
+    dirty = true;
     if (tool.working) { stroke = remember(); strokeGrains = 0; }   /* a stroke still going on becomes a step of its own */
     undoable();
   }
@@ -578,25 +996,39 @@
     kick();
     if (!running) render();
   }
-  function rebuild() {                       /* the page changed width: the same painting in a new box */
-    var s = kept || picture();
+  function rebuild() {                       /* the page changed width: the same paintings in a new box */
+    var s = kept || picture(), f = flatBuilt ? fkept || fpicture() : null;
     kept = s;                                /* resizing back and forth works from the picture before the first change */
+    if (f) fkept = f;
     build();
+    if (f) buildFlat();
     restore(s);
+    if (f) frestore(f);
   }
 
   /* ---------- the next visit: a painting stays in the visitor's own browser ---------- */
-  function persist() {
+  function persist() {                       /* nothing painted: the next visit starts afresh */
     dirty = false;
     try {
       var s = kept || picture(), out = new Array(s.paint.length), v;
-      if (!s.n) { localStorage.removeItem(KEY); return; }      /* nothing painted: the next visit starts afresh */
-      for (var p = 0; p < out.length; p++) {
-        v = s.paint[p] - 1;
-        out[p] = v < 0 ? '..' : ABC.charAt(v >> 6) + ABC.charAt(v & 63);
+      if (!s.n) localStorage.removeItem(KEY);
+      else {
+        for (var p = 0; p < out.length; p++) {
+          v = s.paint[p] - 1;
+          out[p] = v < 0 ? '..' : ABC.charAt(v >> 6) + ABC.charAt(v & 63);
+        }
+        localStorage.setItem(KEY, JSON.stringify({ v: 2, w: s.w, h: s.h, scene: s.scene, dunes: dunes, cells: out.join('') }));
       }
-      localStorage.setItem(KEY, JSON.stringify({ v: 2, w: s.w, h: s.h, scene: s.scene, dunes: dunes, cells: out.join('') }));
     } catch (e) { /* storage full or turned off: the painting is just not kept */ }
+    try {
+      if (flatBuilt) {                       /* a table never laid out this visit keeps what it had */
+        var f = fkept || fpicture();
+        if (!f.n) localStorage.removeItem(KEY_FLAT);
+        else localStorage.setItem(KEY_FLAT, JSON.stringify({ v: 1, w: f.w, h: f.h, scene: f.scene, data: fencode(f) }));
+      }
+      if (view === 'flat') localStorage.setItem(KEY_VIEW, 'flat');
+      else localStorage.removeItem(KEY_VIEW);
+    } catch (e) { /* as above */ }
   }
   function load() {
     try {
@@ -655,12 +1087,8 @@
 
   /* ---------- drawing ---------- */
   function render() {
-    var p, i;
-    for (p = 0; p < N; p++) buf[p] = grid[p] ? table[col[p]] : 0;
-    for (i = 0; i < flights.length; i++) {
-      var f = flights[i], fx = Math.floor(f.x), fy = Math.floor(f.y);
-      if (fx >= 0 && fx < W && fy >= 0 && fy < H) buf[fy * W + fx] = table[homeCol[f.id]];
-    }
+    var i;
+    if (view === 'flat') paintFlat(); else paintSide();
     for (i = 0; i < motes.length; i++) {      /* lifted grains, speeding up on their way into the ring */
       var m = motes[i], e = m.t * m.t, mx = Math.floor(m.x + (tool.x - m.x) * e), my = Math.floor(m.y + (tool.y - m.y) * e);
       if (mx >= 0 && mx < W && my >= 0 && my < H) buf[my * W + mx] = m.c;
@@ -671,6 +1099,14 @@
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(off, 0, oy * scale, W * CELL * scale, H * CELL * scale);
     ring();
+  }
+  function paintSide() {                     /* the box on its side as pixels: the grains, and the words' grains on their way */
+    var p, i;
+    for (p = 0; p < N; p++) buf[p] = grid[p] ? table[col[p]] : 0;
+    for (i = 0; i < flights.length; i++) {
+      var f = flights[i], fx = Math.floor(f.x), fy = Math.floor(f.y);
+      if (fx >= 0 && fx < W && fy >= 0 && fy < H) buf[fy * W + fx] = table[homeCol[f.id]];
+    }
   }
   function reach() { return mode === 'push' ? R_PUSH : mode === 'lift' ? R_LIFT : R; }
   function ring() {                          /* the cursor: a ring, and inside it what the tool does */
@@ -693,7 +1129,7 @@
                                                 take; while it lifts, the colour it takes, and drawn in. Plain where there is
                                                 nothing to lift. Edged in the page's colour, as it is mostly seen over sand
                                                 of that same colour */
-      var lw = Math.max(1.5, s * 0.8), step = on ? lifting : colourAt(tool.x, tool.y);
+      var lw = Math.max(1.5, s * 0.8), step = on ? lifting : colourUnder(tool.x, tool.y);
       ctx.beginPath();
       ctx.arc(x, y, R_LIFT * s * (on ? 0.4 : 0.55), 0, 6.2832);
       ctx.strokeStyle = dark ? '#1a1815' : '#fff';
@@ -715,16 +1151,25 @@
     var dt = last ? Math.min(0.05, (t - last) / 1000) : 1 / 60;
     last = t;
     if (tool.down && !tool.working && performance.now() - tool.since > HOLD_MS) begin();
+    var flat = view === 'flat', moved, flew, busy;
     if (tool.working) {
-      if (mode === 'push') push();
+      if (mode === 'push') { if (flat) fpush(); else push(); }
       else if (mode === 'lift') lift();
+      else if (flat) fpour();
       else pour();
     }
-    if (wipe >= 0) brush();
-    if (draining) drain();
-    var moved = step(), flew = fly(dt), drifting = drift(dt);
+    if (flat) {                              /* laid flat: only the table moves; the box on its side waits as it was */
+      if (fwipe >= 0) fbrush();
+      if (fdraining) fsink();
+      moved = fdraining ? 0 : sift(); flew = fpourIn(dt); busy = fwipe >= 0 || fdraining;
+    } else {
+      if (wipe >= 0) brush();
+      if (draining) drain();
+      moved = step(); flew = fly(dt); busy = wipe >= 0 || draining;
+    }
+    var drifting = drift(dt);
     render();
-    if (visible && (moved || flew || drifting || tool.down || wipe >= 0 || draining)) requestAnimationFrame(frame);
+    if (visible && (moved || flew || drifting || tool.down || busy)) requestAnimationFrame(frame);
     else { running = false; last = 0; if (dirty) persist(); }   /* all still: keep the painting for the next visit */
   }
   function kick() {
@@ -881,11 +1326,14 @@
   Array.prototype.forEach.call(modeEls, function (el) {
     el.addEventListener('click', function () { setMode(el.getAttribute('data-mode')); });
   });
+  Array.prototype.forEach.call(viewEls, function (el) {
+    el.addEventListener('click', function () { setView(el.getAttribute('data-view')); });
+  });
   var clearEl = document.getElementById('sandbar-clear'), resetEl = document.getElementById('sandbar-reset');
   var saveEl = document.getElementById('sandbar-save');
   if (undoEl) undoEl.addEventListener('click', undo);
-  if (clearEl) clearEl.addEventListener('click', clearAll);
-  if (resetEl) resetEl.addEventListener('click', reset);
+  if (clearEl) clearEl.addEventListener('click', function () { if (view === 'flat') fclear(); else clearAll(); });
+  if (resetEl) resetEl.addEventListener('click', function () { if (view === 'flat') freset(); else reset(); });
   if (saveEl) saveEl.addEventListener('click', save);
 
   new MutationObserver(function () { colours(); render(); })
@@ -909,8 +1357,9 @@
     if (dirty) persist();
   });
 
-  function show() {
-    if (!introduced) { introduced = true; if (sceneOn) rise(missing(), reduce); }  /* the words rise out of the floor the first time */
+  function show() {                          /* the words rise out of the floor, or are poured on the table, the first time */
+    seen = true;
+    introduce();
     kick();
   }
   colours();
@@ -919,8 +1368,11 @@
   build();
   kept = saved;                              /* a painting from another width is fitted from the original */
   restore(saved || blank());
+  fkept = fload();                           /* the table is laid out when first wanted, with this on it */
+  try { if (localStorage.getItem(KEY_VIEW) === 'flat') { view = 'flat'; openFlat(); undos = stacks.flat; } } catch (e) { /* no storage */ }
+  showView();
   undoable();
-  if (saved) { welcome = true; hint('welcome back: your sand painting is just as you left it'); }
+  if (saved || fkept) { welcome = true; hint('welcome back: your sand painting is just as you left it'); }
   else hint('');
   /* the sand moves whenever any of the strip is on screen; the words rise once a third of it is */
   if ('IntersectionObserver' in window) {

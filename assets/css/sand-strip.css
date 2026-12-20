@@ -34,13 +34,13 @@ html[data-theme="dark"] .sandbar.is-ready {
   display: block;
 }
 
-/* ---------- the tools: the colour bar and the three tools on the left, the buttons on the right (on a second row on a phone) ---------- */
+/* ---------- the tools: the colour bar, the three tools and the two views on the left, the buttons on the right
+   (the views and the buttons on a second row on a phone) ---------- */
 .sandbar__bar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  row-gap: 2px;
+  gap: 2px 12px;                       /* across, only between things on the same row: one that wraps starts at the edge */
   padding: 0 12px 4px;
   color: var(--muted, #7a8288);
   font: 11px/1.4 Monaco, Consolas, "Lucida Console", monospace;
@@ -96,31 +96,30 @@ html[data-theme="dark"] .sandbar.is-ready {
   box-shadow: 0 0 0 2px var(--sand-gap), 0 0 0 3px var(--sand-ring), 0 0 0 6px rgba(34, 75, 141, 0.3);
 }
 
-/* the three tools, side by side as one control: pour, push, lift */
-.sandbar__modes {
+/* buttons side by side as one control, one of them on: the tools (pour, push, lift) and the views (side, flat) */
+.sandbar__group {
   display: inline-flex;
   flex: none;
-  margin-left: 12px;
 }
 
-.sandbar__btn.sandbar__mode {
+.sandbar__btn.sandbar__seg {
   margin-left: 0;
   border-radius: 0;
 }
 
-.sandbar__btn.sandbar__mode + .sandbar__mode {
+.sandbar__btn.sandbar__seg + .sandbar__seg {
   margin-left: -1px;                   /* one line between two of them, not two */
 }
 
-.sandbar__mode:first-child {
+.sandbar__seg:first-child {
   border-radius: 4px 0 0 4px;
 }
 
-.sandbar__mode:last-child {
+.sandbar__seg:last-child {
   border-radius: 0 4px 4px 0;
 }
 
-.sandbar__mode[aria-pressed="true"] {
+.sandbar__seg[aria-pressed="true"] {
   position: relative;                  /* its border over its neighbours' */
   color: var(--text, #494e52);
   background: var(--sand-on);
@@ -181,6 +180,7 @@ html[data-theme="dark"] .sandbar.is-ready {
 
 @media (max-width: 600px) {
   .sandbar canvas { height: 150px; }
+  .sandbar__hue + .sandbar__group { margin-left: auto; }   /* the bar wraps: the tools end where the buttons under them end */
 }
 
 .sandbar.is-ready + .sandbar__hint {
