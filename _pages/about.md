@@ -299,7 +299,7 @@ starfsh-like soft robot (一种介电弹性体驱动器、柔性足和仿海星�
 - Journal of Computational Design and Engineering (2026)
 - IEEE International Conference on Robotics and Automation (ICRA) (2021, 2022, 2026, 2027)
 - IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) (2021, 2026)
-- Robotics: Science and Systems (RSS)
+- Robotics: Science and Systems (RSS) (2027)
 - IEEE-RAS International Conference on Soft Robotics (RoboSoft) (2025)
 - IEEE‑RAS International Conference on Humanoid Robots (Humanoids) (2026)
 - International Conference on Robot Intelligence Technology and Applications (RiTA) (2026)
